@@ -2,23 +2,9 @@
 
 Learn **n8n** step by step, at **$0**, on your own free server, by building one real project: a **Job Hunter**.
 
-## Goal: the Job Hunter
+## Job Hunter (ready to import)
 
-An n8n workflow that works for me every morning:
-
-1. **Finds** up to **50 remote** contract / freelance / B2B jobs from free job boards (and any job I paste in a form).
-2. **Scores** each one with free AI against my profile: Linux, Kubernetes/OpenShift, cloud, DevOps/SRE, infra lead; target **≥ 30,000 SAR/month**.
-3. **Writes** a tailored proposal (120–160 words), email subject and 3 bullets: [the prompt](prompts/job-fit-and-proposal.md).
-4. **Asks me** on Telegram: **Apply / Skip**.
-5. **Sends** on Apply: an email with my CV when the post gives an address, or the link plus ready text to paste.
-
-Honest limits:
-
-| You might expect | Reality |
-|---|---|
-| n8n fills in apply forms on job sites | No. Every site's form is different and most forbid bots. n8n prepares everything; you click submit |
-| LinkedIn / Upwork jobs found automatically | They have no free, allowed job-search API. Paste those posts into the Job Hunter's form and get the proposal in seconds |
-| 50 emails sent by themselves | Sent only after your **Apply**. Mass automatic emails get your address flagged as spam |
+**[workflows/JOB-HUNTER.md](workflows/JOB-HUNTER.md)**: one n8n workflow ([job-hunter.json](workflows/job-hunter.json)) that finds up to 50 new remote contract jobs a day (LinkedIn, Indeed, Glassdoor and many more boards first), scores them with free AI, builds a **tailored one-page CV (PDF)** and a proposal for each good one, and sends them to Telegram with **Send application / Open job / I applied / Got a reply / Skip** buttons. It learns from replies and tells you which skills employers keep asking for.
 
 Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs/decisions.md](docs/decisions.md)**
 

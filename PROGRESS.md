@@ -2,6 +2,15 @@
 
 Newest entries at the top.
 
+## 2026-11-30 — Job Hunter workflow (copy and paste)
+
+- `workflows/job-hunter.json` (40 nodes) + `workflows/JOB-HUNTER.md` (setup in 8 steps); `scripts/install-gotenberg.sh` for PDF CVs
+- Sources: JSearch ×2 (LinkedIn, Indeed, Glassdoor… via Google for Jobs), Adzuna UK/US/AU, Himalayas ×2, Jobicy, RemoteOK, Remotive, Arbeitnow, We Work Remotely RSS, Working Nomads. Allowed APIs and feeds only; LinkedIn results first
+- Tailored one-page CV per job from a MASTER CV built from the 4 CVs (no ID numbers); AI can only reorder and rephrase: unknown skills are dropped, bullets with invented numbers are replaced, proposals with unknown numbers are flagged
+- Learning: "Got a reply" proposals are given to the AI as examples; the daily report lists missing keywords employers ask for
+- Tested here: every Code node run in order with sample data from all 13 sources (incl. failures), fake AI answers (good, invented numbers, broken JSON), Gotenberg missing, all 5 buttons (bad token, double send, no email), next-day memory, the paste form. CV rendered to a one-page PDF with Chrome. Not yet run inside a real n8n
+- Removed `prompts/` (the prompts now live in the workflow)
+
 ## 2026-11-29 — New goal: the Job Hunter
 
 - The n8n track now builds one real project: a **Job Hunter** (find up to 50 remote contract jobs a day from free job-board APIs, score them with free AI, write proposals, send after **Apply** on Telegram)

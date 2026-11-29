@@ -1,0 +1,1371 @@
+{
+ "name": "Job Hunter",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## Job Hunter\n1. **Settings** (open it): your Telegram ID, n8n address, AI model, free API keys, and your **MASTER CV** (the only facts the AI may use).\n2. Every morning at 07:00 (and from the **form**): searches 13 job feeds, LinkedIn/Indeed/Glassdoor via JSearch first, keeps up to 50 new remote jobs that match your roles, scores them with AI.\n3. The best ones get a **tailored CV (PDF)** + **proposal** on Telegram, with buttons: Send application · Open job · I applied · Got a reply · Skip.\n4. **Got a reply** teaches the next proposals; the daily report lists skills employers ask for that your CV lacks.\n\nNothing is sent until you tap **Send application**.",
+    "height": 420,
+    "width": 520,
+    "color": 5
+   },
+   "id": "0b7b17cc-2b14-419e-b936-e650d8cd4b89",
+   "name": "How it works",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -460,
+    -520
+   ]
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "triggerAtHour": 7
+      }
+     ]
+    }
+   },
+   "id": "67772866-dcd4-4a91-9705-15dd29aac901",
+   "name": "Every morning 07:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    -440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "path": "job-hunter-form-99949d65",
+    "formTitle": "Job Hunter",
+    "formDescription": "Search all job sites now, or paste one job (LinkedIn, Upwork, anywhere) to get a tailored CV and proposal on Telegram in a few minutes.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "What do you want?",
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Search all job sites now"
+         },
+         {
+          "option": "Score a job I paste (LinkedIn, Upwork, anywhere)"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Job title",
+       "fieldType": "text"
+      },
+      {
+       "fieldLabel": "Company",
+       "fieldType": "text"
+      },
+      {
+       "fieldLabel": "Job link",
+       "fieldType": "text"
+      },
+      {
+       "fieldLabel": "Contact email (if any)",
+       "fieldType": "email"
+      },
+      {
+       "fieldLabel": "Job description",
+       "fieldType": "textarea"
+      }
+     ]
+    },
+    "options": {
+     "respondWithOptions": {
+      "values": {
+       "formSubmittedText": "Got it. Results arrive on Telegram in a few minutes."
+      }
+     }
+    }
+   },
+   "id": "a9c05f44-86e0-4b0a-9634-c8364d0e7ceb",
+   "name": "Job Hunter form",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    -440,
+    200
+   ],
+   "webhookId": "b66f8f44-b613-4f5d-a04c-c3bb0477475d"
+  },
+  {
+   "parameters": {
+    "httpMethod": "GET",
+    "path": "job-hunter",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "b10dc395-7c75-48bf-87f2-f22c41c68608",
+   "name": "Telegram button",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -440,
+    420
+   ],
+   "webhookId": "ef84bb4e-d616-4a0e-b262-ce0d4eae3f61"
+  },
+  {
+   "parameters": {
+    "jsCode": "// ============ YOUR SETTINGS: edit these, then Save ============\nconst S = {\n  telegramChatId: 'YOUR_TELEGRAM_ID',              // the number from your \"Only me\" node\n  n8nUrl: 'https://n8n-YOUR-IP-WITH-DASHES.sslip.io', // your n8n address, no / at the end\n  aiUrl: 'http://bifrost:8080/v1/chat/completions',  // Bifrost (Lesson 05)\n  aiModel: 'groq/openai/gpt-oss-120b',               // any model your Bifrost key allows\n  jsonMode: true,                                    // set false if your model rejects response_format\n  jsearchKey: '',      // free RapidAPI key for JSearch (LinkedIn, Indeed, Glassdoor…). Empty = skipped\n  adzunaAppId: '',     // free Adzuna developer app_id. Empty = skipped\n  adzunaAppKey: '',    // free Adzuna developer app_key\n  maxJobs: 50,         // jobs scored per day\n  maxTailored: 15,     // best jobs that get a tailored CV + proposal per day (free AI budget)\n  minScore: 7,         // fit score needed to get a CV + proposal (1-10)\n  fromEmail: 'YOUR_SENDING_EMAIL',   // the address your SMTP credential sends from\n  myName: 'Ahmad Bilal',\n};\n// ============ YOUR MASTER CV: the only facts the AI may use ============\n// Add real things here (e.g. Terraform, Argo CD, Wazuh, real numbers) and every future CV can use them.\n// Never put ID / Iqama / passport numbers here: this text goes to free AI services.\nconst MASTER = {\n  name: 'AHMAD BILAL',\n  contact: { location: 'Riyadh, Saudi Arabia (GMT+3)', phone: 'YOUR_PHONE', email: 'YOUR_EMAIL', linkedin: 'linkedin.com/in/YOUR_LINKEDIN' },\n  availability: 'Available immediately: remote contract, B2B/C2C retainer or fractional lead role (direct or via ELIFAI / Sysnetrix Pvt Ltd). Onsite: Saudi Arabia, UAE, Pakistan; willing to relocate.',\n  headlines: {\n    cloud: 'Senior Linux, Kubernetes & Cloud Architect | RHEL · GKE · OpenShift · AWS · PMP',\n    infra: 'Cloud & IT Infrastructure Architect | Red Hat / Linux · VMware · Storage & Backup · PMP',\n    manager: 'IT Infrastructure Architect & Manager | IT Operations · Hybrid Cloud · PMP',\n  },\n  summary: 'Senior IT Infrastructure & Cloud Operations professional (PMP-certified) with 13+ years designing, running and leading enterprise infrastructure across Linux/Unix/Windows, virtualization, storage, backup and cloud platforms (GCP, AWS, Azure), including national-scale projects in Saudi Arabia.',\n  skills: ['Red Hat Enterprise Linux (RHEL 6-10)', 'Ubuntu / Debian', 'Oracle Solaris / HP-UX', 'Windows Server', 'Kubernetes', 'OpenShift / OKD', 'Rancher', 'Google Kubernetes Engine (GKE)', 'Google Cloud Platform (GCP)', 'AWS', 'Azure', 'Hybrid / multi-cloud operations', 'VMware vSphere 7 / vCenter / vCloud Director', 'Proxmox VE', 'Nutanix / Dell HCI', 'Huawei FusionCompute', 'Docker / Podman / LXC', 'Ansible', 'Red Hat Satellite', 'Jenkins', 'GitLab CI', 'Git / GitHub / Gitea', 'Prometheus', 'Grafana', 'Loki', 'Zabbix', 'Nagios / Cacti / SolarWinds', 'AppDynamics', 'Veeam Backup', 'Dell EMC Avamar / RecoverPoint', 'Huawei OceanStor', 'Apache / Nginx / Tomcat', 'HAProxy', 'MySQL', 'DNS / Active Directory', 'Ivanti ITSM & Asset Management', 'CyberArk / Arcon / Thycotic (PAM)', 'Asterisk / VICIdial / FreePBX (VoIP)', 'Data center design & capacity planning', 'IT operations leadership', 'Team management', 'Project management (PMP)'],\n  roles: [\n    { key: 'flint', company: 'Flint Consulting', place: 'Saudi Arabia', dates: 'Apr 2024 – Present',\n      titles: { cloud: 'Sr. Linux / Kubernetes / Cloud Architect', infra: 'Infrastructure & Data-Center Architect', manager: 'Infrastructure & Data-Center Architect' },\n      facts: ['Lead the design, capacity planning, deployment and operations of hybrid IT infrastructure across GCP, AWS, Red Hat, Veeam, Ivanti and VMware',\n        'Manage and operate RHEL (8, 9, 10) and Ubuntu servers in a hybrid environment (GCP, GKE and VMware)',\n        'GKE deployments and architecture with CI/CD (Jenkins, GitLab); Kubernetes with Rancher, OpenShift and OKD',\n        'Monitoring and alerting with Zabbix, Prometheus and Grafana',\n        'IT operations of an OTT platform; R&D on multi-cloud platforms',\n        'Manage cross-functional technical teams and align infrastructure with business objectives',\n        'Hardware: Dell, HP, IBM/Lenovo, Supermicro, H3C, Huawei, Cisco'] },\n    { key: 'hawasabah', company: 'HAWASABAH', place: 'Saudi Arabia', dates: 'Jan 2023 – Mar 2024',\n      titles: { cloud: 'Team Lead IT Operations / Sr. Linux Admin', infra: 'Team Lead IT Operations / Sr. Linux Admin', manager: 'Team Lead IT Operations / Sr. Linux Admin' },\n      facts: ['National Performance Centre (ADAA) project: IT operations on Linux servers (RHEL 6-9, Ubuntu, Oracle Solaris, HP-UX)',\n        'New deployments and automation with Ansible; patching and updates with Red Hat Satellite',\n        'Backups and hypervisors (VMware vCenter, vCloud Director)',\n        'Application performance tuning and monitoring with AppDynamics',\n        'Led cross-functional teams delivering hybrid infrastructure across GCP, AWS, Red Hat, Veeam, Ivanti and VMware'] },\n    { key: 'detasad', company: 'DETASAD', place: 'Saudi Arabia', dates: 'Dec 2019 – Jan 2023',\n      titles: { cloud: 'Linux Admin / Infrastructure & Datacenter Specialist', infra: 'Linux Admin / Infrastructure & Datacenter Specialist', manager: 'Linux Admin / Infrastructure & Datacenter Specialist' },\n      facts: ['National Grid (Saudi Electricity) project: led day-to-day data center operations on Linux servers, storage, backups and hypervisors',\n        'Monitoring, new deployments, upgrades, backup and recovery; administered Ivanti ITSM',\n        'Linux (RHEL, Ubuntu, Solaris, HP-UX); Apache, MySQL, DNS, SSH, HAProxy',\n        'Backup with EMC Avamar and RecoverPoint; virtualization with VMware ESXi 6.7, Huawei FusionCompute, Nutanix',\n        'Monitoring with SolarWinds, Cacti, Nagios; PAM with CyberArk, Arcon, Thycotic'] },\n    { key: 'gerrys', company: \"Gerry's Visa\", place: 'Pakistan', dates: 'Apr 2019 – Nov 2019', titles: { cloud: 'Team Lead IT Operations', infra: 'Team Lead IT Operations', manager: 'Team Lead IT Operations' },\n      facts: ['Led an IT operations team of 8; designed and deployed IT infrastructure including the data center', \"Deployed the contact center (VICIdial / FreePBX) with backup; helped build regional IT support teams\"] },\n    { key: 'mercurial', company: 'Mercurial Minds', place: 'Pakistan', dates: 'Apr 2018 – Oct 2018', titles: { cloud: 'IT Operations Engineer', infra: 'IT Operations Engineer', manager: 'IT Operations Engineer' },\n      facts: ['Linux (Debian) infrastructure and Asterisk IVR; supported an enterprise IVR for Telenor and a call center of up to 1,050 seats'] },\n    { key: 'touchstone', company: 'Touchstone Communications', place: 'USA (remote) / Pakistan', dates: 'Feb 2015 – Nov 2018', titles: { cloud: 'System Engineer', infra: 'System Engineer', manager: 'System Engineer' },\n      facts: ['Installations, troubleshooting and upgrades for US clients; deployed open-source SIP VoIP PBXs'] },\n    { key: 'headstart', company: 'Headstart School Islamabad', place: 'Pakistan', dates: 'Aug 2011 – Mar 2015', titles: { cloud: 'IT Officer', infra: 'IT Officer', manager: 'IT Officer' },\n      facts: ['IT infrastructure, CCTV, PBX, biometric RFID security, WAN and procurement for up to 14 branches'] },\n  ],\n  certifications: ['PMP (Certified)', 'AWS Architect Professional (Certified)', 'Red Hat RHCSA v9 (Certified)', 'VMware VCP-DCV 2022 (Certified)', 'Azure Administrator AZ-104 (Certified, expired)', 'Red Hat RHCE (Training)', 'HCIE R&S (Training, written exam)', 'LinkedIn Learning: Azure for DevOps; Cloud-Native Infrastructure with Kubernetes'],\n  education: ['BA, Gomal University', 'DAE (Electrical), PBTE Lahore'],\n  languages: 'English, Urdu, Punjabi',\n};\n\nconst input = $input.first().json || {};\nif (input.query && input.query.a) return [{ json: { ...S, master: MASTER, mode: 'button', query: input.query } }];   // a Telegram button was tapped\nconst what = String(input['What do you want?'] || '');\nconst pasted = what.startsWith('Score');\nconst job = pasted ? {\n  id: 'p' + Date.now().toString(36),\n  title: String(input['Job title'] || 'Pasted job').trim(),\n  company: String(input['Company'] || '').trim(),\n  url: String(input['Job link'] || '').trim(),\n  contact_email: String(input['Contact email (if any)'] || '').trim(),\n  description: String(input['Job description'] || '').trim().slice(0, 12000),\n  location: '', salary: '', source: 'Pasted', published: new Date().toISOString(), pasted: true,\n} : null;\nreturn [{ json: { ...S, master: MASTER, mode: pasted ? 'paste' : 'search', pastedJob: job, startedAt: new Date().toISOString() } }];\n"
+   },
+   "id": "de0edbed-09d5-43bf-88b9-77d9938f9bf8",
+   "name": "Settings",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -200,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Searching? (the schedule and \"Search all job sites now\" go on; a pasted job takes the other path)\nconst s = $input.first().json;\nreturn s.mode === 'search' ? [{ json: { startedAt: s.startedAt } }] : [];\n"
+   },
+   "id": "ff4490a1-dd2d-4980-ad2e-690d793df9f5",
+   "name": "Searching?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    40,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// A job you pasted in the form (LinkedIn, Upwork, anywhere): straight to scoring\nconst s = $input.first().json;\nif (s.mode !== 'paste' || !s.pastedJob) return [];\nif (s.pastedJob.description.length < 80) throw new Error('Paste the full job description (at least a few lines).');\nreturn [{ json: s.pastedJob }];\n"
+   },
+   "id": "d83c6027-e0ad-4913-aed3-d5e2e4f6658a",
+   "name": "Pasted job",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    40,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// A button in Telegram was tapped: check it, update the application, answer with a small web page.\nif ($('Settings').first().json.mode !== 'button') return [];\nconst q = $('Settings').first().json.query || {};\nconst sd = $getWorkflowStaticData('global'); sd.apps = sd.apps || {};\nconst app = sd.apps[q.id];\nconst page = (msg) => `<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><body style=\"font:18px system-ui;padding:28px;max-width:560px;margin:auto\"><h2 style=\"margin-top:0\">Job Hunter</h2><p>${msg}</p><p style=\"color:#777;font-size:14px\">You can close this page.</p></body>`;\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');\nif (!app || app.token !== q.k) return [{ json: { page: page('This link is not valid or the job is older than the last 400 kept.'), send: false } }];\nconst what = `<b>${esc(app.title)}</b> at ${esc(app.company || '?')}`;\nconst now = new Date().toISOString();\nlet msg, send = false;\nswitch (q.a) {\n  case 'send':\n    if (!app.contact_email) msg = `No email address is written in this post, so nothing was sent.<br>Open the job, attach the CV from Telegram and paste the proposal. Then tap <b>I applied</b>.`;\n    else if (app.status === 'sent' || app.status === 'sending') msg = `Already ${app.status} to ${esc(app.contact_email)} for ${what}.`;\n    else { send = true; app.status = 'sending'; msg = `Sending your CV and proposal for ${what} to ${esc(app.contact_email)}… You'll get a confirmation on Telegram.`; }\n    break;\n  case 'applied': app.status = 'applied'; msg = `Marked as applied: ${what}. Tap <b>Got a reply</b> when they answer: that teaches the next proposals.`; break;\n  case 'reply': app.status = 'reply'; msg = `🎉 Noted: ${what} replied. Future proposals will learn from this one.`; break;\n  case 'skip': app.status = 'skipped'; msg = `Skipped: ${what}.`; break;\n  default: msg = 'Unknown button.';\n}\napp.updated = now; sd.apps[app.id] = app;\nreturn [{ json: { page: page(msg), send, app } }];\n"
+   },
+   "id": "4a0c2429-e643-4c4c-8342-7db3fa4e959a",
+   "name": "Button clicked",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    40,
+    640
+   ]
+  },
+  {
+   "parameters": {
+    "url": "=https://jsearch.p.rapidapi.com/search?query={{ encodeURIComponent('Kubernetes OpenShift Linux cloud infrastructure contract remote') }}&page=1&num_pages=1&date_posted=3days&remote_jobs_only=true",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-rapidapi-key",
+       "value": "={{ $('Settings').first().json.jsearchKey }}"
+      },
+      {
+       "name": "x-rapidapi-host",
+       "value": "jsearch.p.rapidapi.com"
+      }
+     ]
+    }
+   },
+   "id": "d89bb0b1-2f77-42c9-ae30-25cd97827e11",
+   "name": "JSearch: LinkedIn, Indeed, Glassdoor… (1)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    280,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "=https://jsearch.p.rapidapi.com/search?query={{ encodeURIComponent('IT infrastructure manager OR DevOps lead OR SRE remote contract') }}&page=1&num_pages=1&date_posted=3days&remote_jobs_only=true",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-rapidapi-key",
+       "value": "={{ $('Settings').first().json.jsearchKey }}"
+      },
+      {
+       "name": "x-rapidapi-host",
+       "value": "jsearch.p.rapidapi.com"
+      }
+     ]
+    }
+   },
+   "id": "c6bc2311-95b7-4e0e-9911-88fcb883ca13",
+   "name": "JSearch: LinkedIn, Indeed, Glassdoor… (2)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    500,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "=https://api.adzuna.com/v1/api/jobs/gb/search/1?app_id={{ $('Settings').first().json.adzunaAppId }}&app_key={{ $('Settings').first().json.adzunaAppKey }}&results_per_page=50&max_days_old=3&sort_by=date&what=remote&what_or={{ encodeURIComponent('devops kubernetes openshift linux sre cloud infrastructure architect') }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "2ee1804a-2dee-49ad-aa14-0e3ee14e4279",
+   "name": "Adzuna UK",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    720,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "=https://api.adzuna.com/v1/api/jobs/us/search/1?app_id={{ $('Settings').first().json.adzunaAppId }}&app_key={{ $('Settings').first().json.adzunaAppKey }}&results_per_page=50&max_days_old=3&sort_by=date&what=remote&what_or={{ encodeURIComponent('devops kubernetes openshift linux sre cloud infrastructure architect') }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "bf9b3d1d-91b9-47e6-a029-6d9304369832",
+   "name": "Adzuna USA",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    940,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "=https://api.adzuna.com/v1/api/jobs/au/search/1?app_id={{ $('Settings').first().json.adzunaAppId }}&app_key={{ $('Settings').first().json.adzunaAppKey }}&results_per_page=50&max_days_old=3&sort_by=date&what=remote&what_or={{ encodeURIComponent('devops kubernetes openshift linux sre cloud infrastructure architect') }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "c07a3c00-38eb-4785-b514-4d311ba8e974",
+   "name": "Adzuna Australia",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1160,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://himalayas.app/jobs/api/search?q=devops&sort=recent",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "54f4137f-edd7-4426-8059-b2d42fba1c3d",
+   "name": "Himalayas (1)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1380,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://himalayas.app/jobs/api/search?q=infrastructure&sort=recent",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "dbc89095-cd91-4c9f-bfbd-a72b9a307d71",
+   "name": "Himalayas (2)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1600,
+    -260
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://jobicy.com/api/v2/remote-jobs?count=50&tag=devops",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "377ebe44-b1c3-4ee1-80a4-c0e76be7f88f",
+   "name": "Jobicy",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    280,
+    -80
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://remoteok.com/api?tag=devops",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    },
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "User-Agent",
+       "value": "JobHunter/1.0 (personal job search; n8n)"
+      }
+     ]
+    }
+   },
+   "id": "3a632a85-86f8-45c2-961f-3f129b46cb6d",
+   "name": "RemoteOK",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    500,
+    -80
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://remotive.com/api/remote-jobs?category=devops&limit=100",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "b142b937-8b4a-491b-b31c-9d95c74d5d9e",
+   "name": "Remotive",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    720,
+    -80
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://www.arbeitnow.com/api/job-board-api",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "0ef6383d-8e2d-49c5-b5e3-3a11bf2e9666",
+   "name": "Arbeitnow",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    940,
+    -80
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "f9f005a5-93cd-4748-b8a4-db96b88ca87e",
+   "name": "We Work Remotely",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1160,
+    -80
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "url": "https://www.workingnomads.com/api/exposed_jobs/",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "id": "c93993cc-871f-4d09-9851-b73316d9985e",
+   "name": "Working Nomads",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1380,
+    -80
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Combine all job boards into one clean list: remote, your roles, no duplicates, nothing seen before.\nconst S = $('Settings').first().json;\nconst SOURCES = [\n  'JSearch: LinkedIn, Indeed, Glassdoor… (1)', 'JSearch: LinkedIn, Indeed, Glassdoor… (2)',\n  'Adzuna UK', 'Adzuna USA', 'Adzuna Australia',\n  'Himalayas (1)', 'Himalayas (2)', 'Jobicy', 'RemoteOK', 'Remotive', 'Arbeitnow',\n  'We Work Remotely', 'Working Nomads',\n];\nconst ROLE = /linux|unix|red ?hat|rhel|kubernetes|k8s|openshift|okd|rancher|devops|dev ops|devsecops|sre\\b|site reliability|platform engineer|cloud|aws|azure|gcp|google cloud|infrastructure|infra\\b|data ?cent(er|re)|vmware|virtuali[sz]ation|proxmox|nutanix|ansible|terraform|system(s)? (engineer|administrator|admin|architect)|sysadmin|it operations|it manager|it project manager|technical project manager|head of (it|infrastructure)|observability|monitoring engineer|backup|storage engineer/i;\nconst NOT = /\\b(junior|jr\\.?|intern(ship)?|graduate|entry[- ]level|student|trainee|apprentice)\\b|sales|marketing|account (executive|manager)|recruit|designer|front[- ]?end|ios\\b|android|copywriter|customer (support|success)|teacher|tutor|nurse|accountant/i;\nconst strip = (h) => String(h || '').replace(/<style[\\s\\S]*?<\\/style>|<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<br\\s*\\/?>|<\\/p>|<\\/li>|<\\/h\\d>/gi, '\\n').replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&#0?39;|&rsquo;|&lsquo;/g, \"'\")\n  .replace(/&#(\\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\nconst pick = (o, keys) => { for (const k of keys) { const v = k.split('.').reduce((a, p) => (a == null ? a : a[p]), o); if (v != null && v !== '') return v; } return ''; };\nconst money = (j) => {\n  const min = pick(j, ['job_min_salary', 'salary_min', 'minSalary', 'annualSalaryMin', 'salaryMin']);\n  const max = pick(j, ['job_max_salary', 'salary_max', 'maxSalary', 'annualSalaryMax', 'salaryMax']);\n  const cur = pick(j, ['job_salary_currency', 'salary_currency', 'currency', 'salaryCurrency']);\n  const per = pick(j, ['job_salary_period', 'salary_period', 'salaryPeriod']);\n  if (min || max) return `${min || '?'}–${max || '?'} ${cur || ''} ${per ? '/' + String(per).toLowerCase() : ''}`.replace(/\\s+/g, ' ').trim();\n  return String(pick(j, ['salary', 'salary_range']) || '');\n};\nconst rss = (xml) => [...String(xml).matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].map((m) => {\n  const g = (t) => { const r = m[1].match(new RegExp(`<${t}[^>]*>([\\\\s\\\\S]*?)<\\\\/${t}>`)); return r ? r[1].replace(/<!\\[CDATA\\[|\\]\\]>/g, '').trim() : ''; };\n  const title = strip(g('title')); const i = title.indexOf(':');\n  return { title: i > 0 ? title.slice(i + 1).trim() : title, company: i > 0 ? title.slice(0, i).trim() : '', url: g('link') || g('guid'),\n    description: g('description'), location: g('region') || 'Remote', published: g('pubDate'), remote: true };\n});\nfunction listFrom(name, raw) {\n  let body = raw;\n  if (typeof raw === 'string') { const t = raw.trim(); if (t.startsWith('<')) return rss(t); try { body = JSON.parse(t); } catch { return []; } }\n  if (Array.isArray(body)) return body.filter((x) => x && (x.position || x.title || x.id) && !x.legal);    // RemoteOK: 1st row is a notice\n  for (const k of ['data', 'jobs', 'results', 'items']) if (Array.isArray(body?.[k])) return body[k];\n  return [];\n}\nconst report = []; const all = [];\nfor (const name of SOURCES) {\n  let items = [];\n  try { items = $(name).all(); } catch { report.push(`${name}: not run`); continue; }\n  const j = items[0]?.json || {};\n  if (j.error) { report.push(`${name}: ✗ ${String(j.error.message || j.error).slice(0, 80)}`); continue; }\n  const rows = listFrom(name, j.data ?? j);\n  let n = 0;\n  for (const r of rows) {\n    const title = strip(pick(r, ['job_title', 'title', 'position', 'jobTitle'])).slice(0, 160);\n    const url = String(pick(r, ['job_apply_link', 'applicationLink', 'redirect_url', 'url', 'apply_url', 'link', 'guid']));\n    if (!title || !/^https?:\\/\\//.test(url)) continue;\n    const publisher = String(pick(r, ['job_publisher']) || '');\n    const description = strip(pick(r, ['job_description', 'description', 'jobDescription', 'jobExcerpt', 'excerpt']));\n    const location = strip([pick(r, ['job_country']), pick(r, ['candidate_required_location', 'location.display_name', 'location', 'jobGeo']), (pick(r, ['locationRestrictions']) || []).toString()].filter(Boolean).join(' · '));\n    const remoteBoard = !/Adzuna|JSearch|Arbeitnow/.test(name);\n    const remote = remoteBoard || r.job_is_remote === true || r.remote === true || /remote|anywhere|work from home|wfh/i.test(`${title} ${location} ${description.slice(0, 1500)}`);\n    all.push({\n      title, url, remote, location: location.slice(0, 160), description: description.slice(0, 12000),\n      company: strip(pick(r, ['employer_name', 'companyName', 'company_name', 'company.display_name', 'company'])).slice(0, 100),\n      salary: money(r), published: String(pick(r, ['job_posted_at_datetime_utc', 'pubDate', 'publication_date', 'created', 'created_at', 'date', 'pub_date', 'published'])),\n      contract: String(pick(r, ['job_employment_type', 'employmentType', 'job_type', 'jobType', 'contract_type', 'contract_time']) || '').toString(),\n      source: name.startsWith('JSearch') ? (publisher || 'Google Jobs') : name.replace(/ \\(\\d\\)$/, ''),\n      linkedin: /linkedin/i.test(publisher) || /linkedin\\.com/i.test(url),\n    });\n    n++;\n  }\n  report.push(`${name}: ${n}`);\n}\n// emails written in the post (only real ones, never guessed)\nconst emailIn = (t) => (String(t).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi) || []).find((e) => !/noreply|no-reply|example\\.|\\.png|\\.jpg/i.test(e)) || '';\nconst sd = $getWorkflowStaticData('global'); sd.seen = sd.seen || {};\nconst norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\nconst keep = new Map(); let dropped = { role: 0, remote: 0, dup: 0, seen: 0 };\nfor (const j of all) {\n  if (!ROLE.test(j.title) || NOT.test(j.title)) { dropped.role++; continue; }\n  if (!j.remote) { dropped.remote++; continue; }\n  const key = norm(j.company) + '|' + norm(j.title);\n  const urlKey = j.url.split('?')[0];\n  if (sd.seen[urlKey] || sd.seen[key]) { dropped.seen++; continue; }\n  if (keep.has(key)) { const old = keep.get(key); if (j.linkedin && !old.linkedin) keep.set(key, j); dropped.dup++; continue; }\n  keep.set(key, j);\n}\nconst date = (s) => { const t = Date.parse(s); return Number.isNaN(t) ? 0 : t; };\nconst list = [...keep.values()]\n  .sort((a, b) => (b.linkedin - a.linkedin) || (date(b.published) - date(a.published)))\n  .slice(0, S.maxJobs)\n  .map((j, i) => ({ ...j, id: Date.now().toString(36) + i.toString(36), contact_email: emailIn(j.description), urlKey: j.url.split('?')[0], key: norm(j.company) + '|' + norm(j.title) }));\nsd.lastSearch = { at: new Date().toISOString(), found: all.length, kept: list.length, dropped, report };\nif (!list.length) return [{ json: { none: true, report, dropped, found: all.length } }];\nreturn list.map((j) => ({ json: j }));\n"
+   },
+   "id": "b7c90ae1-9706-4ef7-a32f-c827ffc954e5",
+   "name": "Combine & clean",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1840,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Jobs to score (nothing new today → stop here; the report branch tells you). Prepares each AI request.\nconst S = $('Settings').first().json;\nconst PROMPT = \"You are an executive technical bid strategist screening jobs for Ahmad Bilal, Senior Cloud & Linux Infrastructure Architect in Riyadh, Saudi Arabia (GMT+3), 13+ years: enterprise Linux (RHEL, Ubuntu), Kubernetes (GKE, OpenShift, Rancher), hybrid cloud (GCP, AWS, Azure), VMware, Proxmox, Ansible, CI/CD, Prometheus/Grafana/Zabbix monitoring, backup and storage, data centers, IT operations leadership, PMP. Available now for fixed-price, short-term contract, C2C/B2B retainer or fractional Team Lead/Manager roles: KSA/GCC, UK, Europe, Australia, USA. Target >= 30,000 SAR/month (~$8,000/month, $55-100/hr).\\n\\nScore the job. Use only facts in the posting; never guess.\\nSCORING:\\n- 8-10: contract/freelance/C2C/B2B/short-term remote in Linux, Kubernetes/OpenShift, cloud architecture, DevOps/SRE or infrastructure lead/manager, open to global/EMEA/UK/EU/AU/US contractors or KSA/GCC.\\n- 5-7: strong technical match but unclear contract vs permanent, or strict US-only W2/clearance.\\n- 1-4: junior, on-site outside KSA, needs US citizenship/clearance, or not Linux/cloud/infra.\\nestimated_monthly_sar: convert stated pay (1 USD = 3.75 SAR, EUR x 4.1, GBP x 4.8; hourly x 160; daily x 20; yearly / 12). 0 if no pay stated.\\ncontact_email: only if an email address is written in the posting, else \\\"\\\".\\nbest_cv: \\\"cloud\\\" (Linux/Kubernetes/cloud/DevOps roles), \\\"infra\\\" (data center/virtualization/operations roles) or \\\"manager\\\" (lead/manager/project roles).\\n\\nReturn only this JSON, no ``` fences:\\n{\\\"fit_score\\\":0,\\\"contract_type\\\":\\\"fixed | hourly_contract | b2b_retainer | full_time_unclear\\\",\\\"region_fit\\\":\\\"KSA_GCC | UK_EU | US_AU | Global_Remote | Restricted\\\",\\\"estimated_monthly_sar\\\":0,\\\"contact_email\\\":\\\"\\\",\\\"rejection_reason\\\":\\\"\\\",\\\"best_cv\\\":\\\"cloud\\\",\\\"why\\\":\\\"one short sentence\\\"}\";\nreturn $input.all().filter((i) => !i.json.none).map((i) => {\n  const j = i.json;\n  const user = `JOB\\nTitle: ${j.title}\\nCompany: ${j.company}\\nSource: ${j.source}\\nLocation: ${j.location}\\nPay: ${j.salary || 'not stated'}\\nType: ${j.contract || 'not stated'}\\nDescription:\\n${String(j.description).slice(0, 5000)}`;\n  const req = { model: S.aiModel, temperature: 0.2, max_tokens: 500, messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: user }] };\n  if (S.jsonMode) req.response_format = { type: 'json_object' };\n  return { json: { ...j, ai_request: req } };\n});\n"
+   },
+   "id": "6cc043fa-c743-44e9-99dd-77dffe2810e3",
+   "name": "Jobs to score",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2080,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Nothing new today? Say so on Telegram, with what each job board returned.\nconst j = $input.first().json;\nif (!j.none) return [];\nreturn [{ json: { text: `🔎 Job Hunter: no new matching remote jobs today (${j.found} listings checked).\\n\\n${j.report.join('\\n')}` } }];\n"
+   },
+   "id": "e6b0376c-1653-4222-b095-65858f4ca40c",
+   "name": "Nothing new?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2080,
+    -200
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Settings').first().json.aiUrl }}",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.ai_request) }}",
+    "options": {
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 2500
+      }
+     },
+     "timeout": 120000
+    }
+   },
+   "id": "8450dd49-6a2c-4a9f-80de-117c35d65605",
+   "name": "Score job",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2320,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Read the AI scores, remember every job as seen, keep the best for a tailored CV + proposal.\nconst S = $('Settings').first().json;\nlet jobs; try { jobs = $('Jobs to score').all(); } catch { jobs = []; }\nif (!jobs.length) { try { jobs = $('Pasted job').all(); } catch { jobs = []; } }\nconst parse = (t) => { const s = String(t || '').replace(/```(json)?/g, ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); };\nconst sd = $getWorkflowStaticData('global'); sd.seen = sd.seen || {}; sd.apps = sd.apps || {};\nconst scored = $input.all().map((it, i) => {\n  const job = jobs[i]?.json || {};\n  let r = {};\n  try { r = parse(it.json.choices?.[0]?.message?.content); } catch { r = { fit_score: 0, rejection_reason: it.json.error ? `AI error: ${String(it.json.error.message || it.json.error).slice(0, 120)}` : 'AI answer was not valid JSON' }; }\n  const fit = Math.max(0, Math.min(10, Number(r.fit_score) || 0));\n  const email = (r.contact_email && job.description && job.description.includes(r.contact_email)) ? r.contact_email : (job.contact_email || '');\n  return { ...job, fit_score: fit, contract_type: r.contract_type || '', region_fit: r.region_fit || '', estimated_monthly_sar: Number(r.estimated_monthly_sar) || 0,\n    contact_email: email, rejection_reason: r.rejection_reason || '', best_cv: ['cloud', 'infra', 'manager'].includes(r.best_cv) ? r.best_cv : 'cloud', why: r.why || '', ai_ok: !/^AI /.test(r.rejection_reason || '') };\n});\nconst now = new Date().toISOString();\nfor (const j of scored) if (j.ai_ok && !j.pasted) { sd.seen[j.urlKey] = now; sd.seen[j.key] = now; }   // AI errors are retried tomorrow\nconst keys = Object.keys(sd.seen); if (keys.length > 6000) keys.sort((a, b) => sd.seen[a].localeCompare(sd.seen[b])).slice(0, keys.length - 6000).forEach((k) => delete sd.seen[k]);\nsd.lastScores = scored.map((j) => ({ title: j.title, company: j.company, source: j.source, fit: j.fit_score, why: j.why || j.rejection_reason }));\n// what worked before: proposals that got a reply teach the next ones\nconst apps = Object.values(sd.apps);\nconst winners = apps.filter((a) => a.status === 'reply').sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).slice(0, 3)\n  .map((a) => ({ role: a.title, proposal: a.proposal }));\nconst best = scored.filter((j) => j.pasted || (j.ai_ok && j.fit_score >= S.minScore))\n  .sort((a, b) => (b.linkedin - a.linkedin) || (b.fit_score - a.fit_score) || (b.estimated_monthly_sar - a.estimated_monthly_sar))\n  .slice(0, S.maxTailored);\nconst PROMPT = \"You are an executive technical bid strategist and CV writer for Ahmad Bilal. You get one job posting, his MASTER CV (JSON) and, if any, proposals that got replies before.\\n\\nHARD RULES\\n- Use only facts from MASTER CV and the posting. Never invent employers, dates, certifications, tools, team sizes or numbers. If a tool from the posting is not in MASTER CV, do not claim it: list it in missing_keywords.\\n- Numbers about Ahmad may only be ones written in MASTER CV (e.g. 13+ years, team of 8, 14 branches, 1,050 seats).\\n\\nPROPOSAL (proposal_text): 120-160 words, zero fluff, no \\\"I hope this email finds you well\\\".\\n- Hook: open with how Ahmad solves their specific infrastructure/cloud problem, citing 1-2 technologies or figures from their posting.\\n- Authority: 13+ years leading enterprise Linux, Kubernetes/OpenShift and multi-cloud infrastructure; ready now as B2B/independent contractor (via ELIFAI / Sysnetrix Pvt Ltd or direct contract).\\n- Close: propose a 15-minute technical scoping call and state immediate availability.\\n- If proposals that got replies are given, reuse what made them work (tone, structure), not their wording.\\n\\nTAILORED CV\\n- cv_variant: \\\"cloud\\\", \\\"infra\\\" or \\\"manager\\\", whichever fits the role best.\\n- cv_headline: max 110 characters, built from MASTER headlines and the posting's role name.\\n- cv_summary: 3-4 sentences, rewritten from MASTER summary toward this job's needs.\\n- cv_skills: 12-16 items copied exactly from MASTER skills, most relevant to this job first.\\n- role_bullets: for flint, hawasabah and detasad, 3-4 bullets each, rephrased from that role's MASTER facts, most relevant first, using the posting's vocabulary where it is truthful.\\n- matched_keywords: up to 10 posting keywords Ahmad really has. missing_keywords: up to 8 posting keywords not in MASTER CV.\\n\\nReturn only this JSON, no ``` fences:\\n{\\\"email_subject\\\":\\\"Senior Cloud & Linux Architect \\u2014 Immediate Availability for <role>\\\",\\\"proposal_text\\\":\\\"\\\",\\\"tailored_bullets\\\":[\\\"\\u2022 ...\\\",\\\"\\u2022 ...\\\",\\\"\\u2022 ...\\\"],\\\"cv_variant\\\":\\\"cloud\\\",\\\"cv_headline\\\":\\\"\\\",\\\"cv_summary\\\":\\\"\\\",\\\"cv_skills\\\":[],\\\"role_bullets\\\":{\\\"flint\\\":[],\\\"hawasabah\\\":[],\\\"detasad\\\":[]},\\\"matched_keywords\\\":[],\\\"missing_keywords\\\":[]}\";\nconst M = S.master;\nreturn best.map((j) => {\n  const user = JSON.stringify({ job: { title: j.title, company: j.company, source: j.source, location: j.location, pay: j.salary, type: j.contract, description: String(j.description).slice(0, 6000) },\n    master_cv: { headlines: M.headlines, summary: M.summary, skills: M.skills, roles: M.roles.slice(0, 3).map((r) => ({ key: r.key, company: r.company, dates: r.dates, facts: r.facts })), certifications: M.certifications, availability: M.availability },\n    proposals_that_got_replies: winners });\n  const req = { model: S.aiModel, temperature: 0.4, max_tokens: 2200, messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: user }] };\n  if (S.jsonMode) req.response_format = { type: 'json_object' };\n  return { json: { ...j, ai_request: req } };\n});\n"
+   },
+   "id": "5586a281-926d-40a5-a1f1-4f86878b780c",
+   "name": "Pick best",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2560,
+    -80
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Daily report: what was found, what scored well, and what your CV is missing (so you can improve it).\nconst S = $('Settings').first().json;\nif (S.mode !== 'search') return [];\nconst sd = $getWorkflowStaticData('global');\nlet jobs = []; try { jobs = $('Jobs to score').all().map((i) => i.json); } catch {}\nconst parse = (t) => { try { const s = String(t || '').replace(/```(json)?/g, ''); return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)); } catch { return null; } };\nconst scores = $input.all().map((it, i) => ({ j: jobs[i] || {}, r: parse(it.json.choices?.[0]?.message?.content), err: it.json.error }));\nconst ok = scores.filter((s) => s.r);\nconst good = ok.filter((s) => Number(s.r.fit_score) >= S.minScore).length;\nconst errs = scores.length - ok.length;\nconst ls = sd.lastSearch || {};\nconst apps = Object.values(sd.apps || {});\nconst month = Date.now() - 30 * 864e5;\nconst recent = apps.filter((a) => Date.parse(a.created) > month);\nconst count = (arr) => Object.entries(arr.reduce((m, k) => (m[k] = (m[k] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);\nconst missing = count(recent.flatMap((a) => (a.missing || []).map((k) => String(k).toLowerCase().trim())).filter(Boolean)).slice(0, 8);\nconst st = count(apps.map((a) => a.status));\nconst sent = apps.filter((a) => ['sent', 'applied', 'reply'].includes(a.status)).length;\nconst replies = apps.filter((a) => a.status === 'reply').length;\nconst text = [\n  `🔎 Job Hunter — ${new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Riyadh', weekday: 'short', day: 'numeric', month: 'short' })}`,\n  `Listings checked: ${ls.found ?? '?'} · new matching: ${scores.length} · scored ≥ ${S.minScore}: ${good}${errs ? ` · AI errors: ${errs} (retried tomorrow)` : ''}`,\n  `CVs + proposals sent to you: ${Math.min(good, S.maxTailored)}${good > S.maxTailored ? ` (best ${S.maxTailored}; raise maxTailored in Settings for more)` : ''}`,\n  '',\n  `📈 So far: ${sent} applied · ${replies} replies${sent ? ` (${Math.round((replies / sent) * 100)}%)` : ''} · ${st.map(([k, v]) => `${k} ${v}`).join(', ')}`,\n  missing.length ? `\\n🧩 Employers keep asking for (not in your CV, last 30 days):\\n${missing.map(([k, v]) => `• ${k} (${v})`).join('\\n')}\\nIf you have real experience with any, add it to MASTER in Settings: every future CV can use it.` : '',\n  `\\nBoards: ${(ls.report || []).join(' | ')}`,\n].filter((x) => x !== '').join('\\n');\nreturn [{ json: { text: text.slice(0, 4000) } }];\n"
+   },
+   "id": "e45bc780-9e66-401c-958d-8d13ea6985f8",
+   "name": "Daily report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2560,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $('Settings').first().json.aiUrl }}",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.ai_request) }}",
+    "options": {
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 2500
+      }
+     },
+     "timeout": 120000
+    }
+   },
+   "id": "209336ca-72fe-4715-825f-97d56f6b6dd2",
+   "name": "Tailor CV + proposal",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2800,
+    -80
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Build the tailored CV (HTML → PDF next) and remember the application.\n// Runs for new jobs (after \"Tailor CV + proposal\") and again when you tap \"Send application\".\nconst S = $('Settings').first().json; const M = S.master;\nconst sd = $getWorkflowStaticData('global'); sd.apps = sd.apps || {};\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst parse = (t) => { const s = String(t || '').replace(/```(json)?/g, ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); };\n// guard: numbers about Ahmad must exist in the master CV (or in the job post, for the proposal)\nconst masterText = JSON.stringify(M);\nconst nums = (t) => (String(t).match(/\\d[\\d,.]*\\+?%?/g) || []).map((n) => n.replace(/[.,]$/, ''));\nconst okNums = (t, extra = '') => nums(t).every((n) => masterText.includes(n.replace(/[+%]/g, '')) || extra.includes(n.replace(/[+%]/g, '')));\nconst token = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);\n\nlet apps;\nif ($input.first().json.app) {\n  apps = $input.all().map((i) => ({ ...i.json.app, forEmail: true }));            // \"Send application\" tapped\n} else {\n  const jobs = $('Pick best').all();\n  apps = $input.all().map((it, i) => {\n    const job = jobs[i].json;\n    let t = {}, warn = [];\n    try { t = parse(it.json.choices?.[0]?.message?.content); } catch { warn.push('AI tailoring failed: master CV used'); }\n    const variant = ['cloud', 'infra', 'manager'].includes(t.cv_variant) ? t.cv_variant : job.best_cv;\n    const lower = M.skills.map((s) => s.toLowerCase());\n    let skills = (t.cv_skills || []).filter((s) => lower.includes(String(s).toLowerCase()));\n    if (skills.length < 8) skills = [...new Set([...skills, ...M.skills])].slice(0, 16);\n    const roleBullets = {};\n    for (const r of M.roles.slice(0, 3)) {\n      const b = (t.role_bullets?.[r.key] || []).map(String).filter((x) => x.length > 15 && okNums(x));\n      roleBullets[r.key] = b.length >= 2 ? b.slice(0, 4) : r.facts.slice(0, 4);\n    }\n    let summary = String(t.cv_summary || '');\n    if (!summary || !okNums(summary)) { if (summary) warn.push('summary had a number not in your CV: master summary used'); summary = M.summary; }\n    let proposal = String(t.proposal_text || '').trim();\n    if (proposal && !okNums(proposal, job.description || '')) warn.push('⚠️ the proposal has a number that is not in your CV or the post: check it before sending');\n    const id = job.id;\n    return { id, token: token(), status: 'new', created: new Date().toISOString(), updated: new Date().toISOString(),\n      title: job.title, company: job.company, url: job.url, source: job.source, linkedin: job.linkedin, location: job.location,\n      contact_email: job.contact_email, fit_score: job.fit_score, est_sar: job.estimated_monthly_sar, contract_type: job.contract_type,\n      region_fit: job.region_fit, why: job.why, variant,\n      headline: String(t.cv_headline || M.headlines[variant]).slice(0, 130), summary, skills, roleBullets,\n      subject: String(t.email_subject || `Senior Cloud & Linux Architect — Immediate Availability for ${job.title}`).slice(0, 160),\n      proposal: proposal || `I lead enterprise Linux, Kubernetes/OpenShift and hybrid-cloud infrastructure (13+ years, PMP) and can start immediately on ${job.title}. Could we book a 15-minute technical scoping call this week?`,\n      bullets: (t.tailored_bullets || []).slice(0, 3).map(String),\n      matched: (t.matched_keywords || []).slice(0, 10), missing: (t.missing_keywords || []).slice(0, 8), warn };\n  });\n  for (const a of apps) sd.apps[a.id] = a;\n  const ids = Object.keys(sd.apps); if (ids.length > 400) ids.sort((x, y) => sd.apps[x].created.localeCompare(sd.apps[y].created)).slice(0, ids.length - 400).forEach((k) => delete sd.apps[k]);\n}\n\nfunction html(a) {\n  const roles = M.roles.slice(0, 3).map((r) => {\n    const bullets = a.roleBullets?.[r.key] || r.facts.slice(0, 4);\n    return `<div class=\"role\"><div class=\"rh\"><div><b>${esc(r.titles[a.variant] || r.titles.cloud)}</b> · ${esc(r.company)}, ${esc(r.place)}</div><span>${esc(r.dates)}</span></div><ul>${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>`;\n  }).join('');\n  const earlier = M.roles.slice(3).map((r) => `<li><b>${esc(r.titles[a.variant] || r.titles.cloud)}</b> · ${esc(r.company)}, ${esc(r.place)} (${esc(r.dates)}): ${esc(r.facts.join('; '))}</li>`).join('');\n  const c = M.contact;\n  return `<!doctype html><html><head><meta charset=\"utf-8\"><title>${esc(M.name)} CV</title><style>\n@page{size:A4;margin:14mm 14mm 12mm}*{box-sizing:border-box}body{font:10pt/1.36 \"DejaVu Sans\",Arial,sans-serif;color:#1d2430;margin:0}\nh1{font-size:21pt;letter-spacing:.5px;margin:0;color:#0b2545}.hl{font-size:11pt;color:#13315c;font-weight:600;margin:2px 0 6px}\n.ct{font-size:9pt;color:#44505f;border-bottom:2px solid #0b2545;padding-bottom:6px;margin-bottom:8px}\nh2{font-size:10.5pt;color:#0b2545;border-bottom:1px solid #c9d3df;margin:10px 0 5px;padding-bottom:2px}\n.sk{display:flex;flex-wrap:wrap;gap:4px}.sk span{border:1px solid #c9d3df;border-radius:3px;padding:1px 6px;font-size:8.8pt}\n.role{margin-bottom:5px;page-break-inside:avoid}.rh{display:flex;justify-content:space-between;gap:10px;font-size:9.8pt}.rh span{white-space:nowrap;color:#44505f}ul{margin:2px 0 0 16px;padding:0}li{margin:1px 0}.early li{font-size:9pt}\n.two{display:flex;gap:18px}.two>div{flex:1}p{margin:0}\n</style></head><body>\n<h1>${esc(M.name)}</h1><div class=\"hl\">${esc(a.headline)}</div>\n<div class=\"ct\">${esc(c.location)} · ${esc(c.phone)} · ${esc(c.email)} · ${esc(c.linkedin)}</div>\n<h2>Profile</h2><p>${esc(a.summary)}</p><p style=\"margin-top:4px;color:#44505f\">${esc(M.availability)}</p>\n<h2>Key skills for this role</h2><div class=\"sk\">${a.skills.map((s) => `<span>${esc(s)}</span>`).join('')}</div>\n<h2>Experience</h2>${roles}<h2>Earlier experience</h2><ul class=\"early\">${earlier}</ul>\n<h2>Certifications</h2><p>${M.certifications.map(esc).join(' · ')}</p>\n<div class=\"two\"><div><h2>Education</h2><p>${M.education.map(esc).join(' · ')}</p></div><div><h2>Languages</h2><p>${esc(M.languages)}</p></div></div>\n</body></html>`;\n}\nconst safe = (s) => String(s || 'company').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);\nreturn apps.map((a) => ({\n  json: { ...a, cvFile: `Ahmad-Bilal-CV-${safe(a.company)}.pdf` },\n  binary: { data: { data: Buffer.from(html(a)).toString('base64'), mimeType: 'text/html', fileName: 'index.html', fileExtension: 'html' } },\n}));\n"
+   },
+   "id": "2ab1ef6a-1a34-4a62-8e27-7f8b79b31c25",
+   "name": "Build CV",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3040,
+    -80
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://gotenberg:3000/forms/chromium/convert/html",
+    "sendBody": true,
+    "contentType": "multipart-form-data",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "parameterType": "formBinaryData",
+       "name": "files",
+       "inputDataFieldName": "data"
+      },
+      {
+       "parameterType": "formData",
+       "name": "printBackground",
+       "value": "true"
+      },
+      {
+       "parameterType": "formData",
+       "name": "preferCssPageSize",
+       "value": "true"
+      }
+     ]
+    },
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "file",
+       "outputPropertyName": "pdf"
+      }
+     },
+     "timeout": 60000
+    }
+   },
+   "id": "2e22d358-7c96-438e-abda-590fabbb4faf",
+   "name": "Make PDF",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3280,
+    -80
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Use the PDF from Gotenberg; if it isn't installed or failed, send the CV as an HTML file instead.\nconst built = $('Build CV').all();\nreturn $input.all().map((it, i) => {\n  const base = built[i];\n  const pdf = it.binary && Object.values(it.binary).find((b) => /pdf/i.test(b.mimeType || '') || /\\.pdf$/i.test(b.fileName || ''));\n  const file = pdf ? { ...pdf, fileName: base.json.cvFile, mimeType: 'application/pdf', fileExtension: 'pdf' }\n                   : { ...base.binary.data, fileName: base.json.cvFile.replace(/\\.pdf$/, '.html') };\n  return { json: { ...base.json, cvIsPdf: !!pdf }, binary: { data: file } };\n});\n"
+   },
+   "id": "b6357010-e4b4-40b4-baa1-dfbb106d9cb4",
+   "name": "Attach CV",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3520,
+    -80
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// New jobs → Telegram (one message with the CV and buttons, then the proposal under it)\nconst S = $('Settings').first().json;\nconst out = $input.all().filter((i) => !i.json.forEmail);\nconst base = S.n8nUrl.replace(/\\/+$/, '') + '/webhook/job-hunter';\nreturn out.map((it, n) => {\n  const a = it.json;\n  const link = (act) => `${base}?a=${act}&id=${encodeURIComponent(a.id)}&k=${a.token}`;\n  const sar = a.est_sar ? `~${Number(a.est_sar).toLocaleString('en-US')} SAR/month` : 'pay not stated';\n  const cap = [\n    `#${n + 1}  ⭐ ${a.fit_score}/10  ${a.title}`,\n    `🏢 ${a.company || '?'} · ${a.source}${a.linkedin && !/linkedin/i.test(a.source) ? ' (LinkedIn)' : ''}`,\n    `💰 ${sar} · ${a.contract_type || 'type unclear'} · ${a.region_fit || ''}`,\n    `📍 ${a.location || 'Remote'}`,\n    a.contact_email ? `✉️ ${a.contact_email} → \"Send application\" emails your CV + proposal` : '✉️ No email in the post → \"Open job\", attach this CV, paste the proposal below',\n    a.why ? `💡 ${a.why}` : '',\n    a.matched?.length ? `✅ ${a.matched.slice(0, 6).join(', ')}` : '',\n    a.missing?.length ? `➕ Not in your CV: ${a.missing.slice(0, 5).join(', ')}` : '',\n    ...(a.warn || []),\n    a.cvIsPdf ? '' : '(CV as HTML: open it and Print → Save as PDF. Install Gotenberg for PDFs.)',\n  ].filter(Boolean).join('\\n').slice(0, 1000);\n  const prop = `✍️ Proposal #${n + 1} (${a.company || a.title})\\nSubject: ${a.subject}\\n\\n${a.proposal}\\n\\n${(a.bullets || []).join('\\n')}`.slice(0, 4000);\n  return { json: { ...a, caption: cap, proposalMsg: prop, uSend: link('send'), uApplied: link('applied'), uReply: link('reply'), uSkip: link('skip'),\n    uJob: /^https?:\\/\\//.test(a.url) ? a.url : base }, binary: it.binary };\n});\n"
+   },
+   "id": "0764113f-43ef-4d64-9bbe-305cc1e971a9",
+   "name": "To Telegram",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3760,
+    -180
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// \"Send application\" tapped → email with the CV attached\nreturn $input.all().filter((i) => i.json.forEmail).map((it) => {\n  const a = it.json; const M = $('Settings').first().json.master; const c = M.contact;\n  const text = `${a.proposal}\\n\\n${(a.bullets || []).join('\\n')}\\n\\nBest regards,\\nAhmad Bilal\\n${c.phone} · ${c.email}\\n${c.linkedin}\\n\\n(CV attached)`;\n  return { json: { ...a, emailText: text }, binary: it.binary };\n});\n"
+   },
+   "id": "bd4e424f-ea27-4450-956a-276aeb04f33b",
+   "name": "To email",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3760,
+    420
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "message",
+    "operation": "sendDocument",
+    "chatId": "={{ $('Settings').first().json.telegramChatId }}",
+    "binaryData": true,
+    "binaryPropertyName": "data",
+    "replyMarkup": "inlineKeyboard",
+    "inlineKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "✉️ Send application",
+          "additionalFields": {
+           "url": "={{ $json.uSend }}"
+          }
+         },
+         {
+          "text": "🔗 Open job",
+          "additionalFields": {
+           "url": "={{ $json.uJob }}"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "✅ I applied",
+          "additionalFields": {
+           "url": "={{ $json.uApplied }}"
+          }
+         },
+         {
+          "text": "💬 Got a reply",
+          "additionalFields": {
+           "url": "={{ $json.uReply }}"
+          }
+         },
+         {
+          "text": "⏭ Skip",
+          "additionalFields": {
+           "url": "={{ $json.uSkip }}"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "additionalFields": {
+     "caption": "={{ $json.caption }}"
+    }
+   },
+   "id": "9a623bd8-5b83-4ebc-a699-c98a22cacc90",
+   "name": "Telegram: CV + buttons",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    4000,
+    -180
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('Settings').first().json.telegramChatId }}",
+    "text": "={{ $('To Telegram').item.json.proposalMsg }}",
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true,
+     "reply_to_message_id": "={{ $json.result ? $json.result.message_id : undefined }}"
+    }
+   },
+   "id": "cd44256b-99b7-4cd7-a145-f67eb4c4822e",
+   "name": "Telegram: proposal",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    4240,
+    -180
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "chatId": "={{ $('Settings').first().json.telegramChatId }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true
+    }
+   },
+   "id": "44d2b2a2-324e-4b82-b8fe-fad4e6b0409f",
+   "name": "Telegram: report",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    2800,
+    240
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ $json.page }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "text/html; charset=utf-8"
+       }
+      ]
+     }
+    }
+   },
+   "id": "3df59287-9245-4069-92d6-110c4376c945",
+   "name": "Show page",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    280,
+    560
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Only \"Send application\" with an email address continues to the email\nconst j = $input.first().json;\nreturn j.send ? [{ json: { app: j.app } }] : [];\n"
+   },
+   "id": "f51a95ca-8322-4c76-9c8d-7b1a1fc763a6",
+   "name": "Send application?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    760
+   ]
+  },
+  {
+   "parameters": {
+    "fromEmail": "={{ $('Settings').first().json.fromEmail }}",
+    "toEmail": "={{ $json.contact_email }}",
+    "subject": "={{ $json.subject }}",
+    "emailFormat": "text",
+    "text": "={{ $json.emailText }}",
+    "options": {
+     "attachments": "data",
+     "bccEmail": "={{ $('Settings').first().json.fromEmail }}"
+    }
+   },
+   "id": "b3d106c7-80e2-4820-bffa-3252c9829a45",
+   "name": "Send application email",
+   "type": "n8n-nodes-base.emailSend",
+   "typeVersion": 2.1,
+   "position": [
+    4000,
+    420
+   ],
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Email sent (or failed): remember it and tell you on Telegram\nconst sd = $getWorkflowStaticData('global'); sd.apps = sd.apps || {};\nreturn $input.all().map((it, i) => {\n  const a = $('To email').all()[i].json;\n  const ok = !it.json.error;\n  if (sd.apps[a.id]) { sd.apps[a.id].status = ok ? 'sent' : 'new'; sd.apps[a.id].updated = new Date().toISOString(); if (ok) sd.apps[a.id].sentAt = new Date().toISOString(); }\n  return { json: { text: ok ? `✅ Sent: ${a.title} at ${a.company || '?'} → ${a.contact_email}\\nTap \"Got a reply\" on that job when they answer.`\n                            : `❌ Email to ${a.contact_email} failed: ${String(it.json.error?.message || it.json.error).slice(0, 200)}\\nCheck the SMTP credential, then tap \"Send application\" again.` } };\n});\n"
+   },
+   "id": "914c3b3e-a6ed-4735-bb00-beea429209f1",
+   "name": "Mark sent",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    4240,
+    420
+   ]
+  }
+ ],
+ "connections": {
+  "Every morning 07:00": {
+   "main": [
+    [
+     {
+      "node": "Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Job Hunter form": {
+   "main": [
+    [
+     {
+      "node": "Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram button": {
+   "main": [
+    [
+     {
+      "node": "Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Settings": {
+   "main": [
+    [
+     {
+      "node": "Searching?",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Pasted job",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Button clicked",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Searching?": {
+   "main": [
+    [
+     {
+      "node": "JSearch: LinkedIn, Indeed, Glassdoor… (1)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "JSearch: LinkedIn, Indeed, Glassdoor… (1)": {
+   "main": [
+    [
+     {
+      "node": "JSearch: LinkedIn, Indeed, Glassdoor… (2)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "JSearch: LinkedIn, Indeed, Glassdoor… (2)": {
+   "main": [
+    [
+     {
+      "node": "Adzuna UK",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Adzuna UK": {
+   "main": [
+    [
+     {
+      "node": "Adzuna USA",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Adzuna USA": {
+   "main": [
+    [
+     {
+      "node": "Adzuna Australia",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Adzuna Australia": {
+   "main": [
+    [
+     {
+      "node": "Himalayas (1)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Himalayas (1)": {
+   "main": [
+    [
+     {
+      "node": "Himalayas (2)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Himalayas (2)": {
+   "main": [
+    [
+     {
+      "node": "Jobicy",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Jobicy": {
+   "main": [
+    [
+     {
+      "node": "RemoteOK",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "RemoteOK": {
+   "main": [
+    [
+     {
+      "node": "Remotive",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Remotive": {
+   "main": [
+    [
+     {
+      "node": "Arbeitnow",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Arbeitnow": {
+   "main": [
+    [
+     {
+      "node": "We Work Remotely",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "We Work Remotely": {
+   "main": [
+    [
+     {
+      "node": "Working Nomads",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Working Nomads": {
+   "main": [
+    [
+     {
+      "node": "Combine & clean",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Combine & clean": {
+   "main": [
+    [
+     {
+      "node": "Jobs to score",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Nothing new?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pasted job": {
+   "main": [
+    [
+     {
+      "node": "Jobs to score",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Jobs to score": {
+   "main": [
+    [
+     {
+      "node": "Score job",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Score job": {
+   "main": [
+    [
+     {
+      "node": "Pick best",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Daily report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pick best": {
+   "main": [
+    [
+     {
+      "node": "Tailor CV + proposal",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tailor CV + proposal": {
+   "main": [
+    [
+     {
+      "node": "Build CV",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build CV": {
+   "main": [
+    [
+     {
+      "node": "Make PDF",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make PDF": {
+   "main": [
+    [
+     {
+      "node": "Attach CV",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Attach CV": {
+   "main": [
+    [
+     {
+      "node": "To Telegram",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "To email",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "To Telegram": {
+   "main": [
+    [
+     {
+      "node": "Telegram: CV + buttons",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: CV + buttons": {
+   "main": [
+    [
+     {
+      "node": "Telegram: proposal",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Nothing new?": {
+   "main": [
+    [
+     {
+      "node": "Telegram: report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Daily report": {
+   "main": [
+    [
+     {
+      "node": "Telegram: report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Button clicked": {
+   "main": [
+    [
+     {
+      "node": "Show page",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Send application?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send application?": {
+   "main": [
+    [
+     {
+      "node": "Build CV",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "To email": {
+   "main": [
+    [
+     {
+      "node": "Send application email",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send application email": {
+   "main": [
+    [
+     {
+      "node": "Mark sent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mark sent": {
+   "main": [
+    [
+     {
+      "node": "Telegram: report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Riyadh"
+ },
+ "pinData": {}
+}
