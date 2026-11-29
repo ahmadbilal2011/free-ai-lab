@@ -1,4 +1,7 @@
-# Job Hunter — one n8n workflow, copy and paste
+# Lesson 09 — Job Hunter: one n8n workflow, copy and paste
+
+**Download:** [workflows/job-hunter.json](../workflows/job-hunter.json) (on GitHub: open it → **Download raw file**, the ↓ icon top right).
+**Before you start:** Lessons 05 (Bifrost), 06 (n8n) and 07 (Telegram bot) are done.
 
 Every morning at 07:00 (or whenever you press the form), it:
 
@@ -38,7 +41,7 @@ bash install-gotenberg.sh
 | Gmail | `smtp.gmail.com` / 465 / on | your Gmail / an **App Password** (Google account → Security → 2-Step Verification → App passwords) |
 | Your Elifai mailbox | from cPanel → Email Accounts → *Connect Devices* (usually `mail.elifai.pk` / 465 / on) | the full address / its password |
 
-**4. Import.** Download `job-hunter.json` → n8n → **Create workflow** → **⋯ → Import from File**.
+**4. Import.** Download [`job-hunter.json`](../workflows/job-hunter.json) → n8n → **Create workflow** → **⋯ → Import from File**.
 
 **5. Connect credentials** (open each node, choose the credential):
 

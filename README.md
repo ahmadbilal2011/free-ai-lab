@@ -4,7 +4,7 @@ Learn **n8n** step by step, at **$0**, on your own free server, by building one 
 
 ## Job Hunter (ready to import)
 
-**[workflows/JOB-HUNTER.md](workflows/JOB-HUNTER.md)**: one n8n workflow ([job-hunter.json](workflows/job-hunter.json)) that finds up to 50 new remote contract jobs a day (LinkedIn, Indeed, Glassdoor and many more boards first), scores them with free AI, builds a **tailored one-page CV (PDF)** and a proposal for each good one, and sends them to Telegram with **Send application / Open job / I applied / Got a reply / Skip** buttons. It learns from replies and tells you which skills employers keep asking for.
+**[Lesson 09 — Job Hunter](lessons/09-job-hunter.md)**: one n8n workflow ([job-hunter.json](workflows/job-hunter.json)) that finds up to 50 new remote contract jobs a day (LinkedIn, Indeed, Glassdoor and many more boards first), scores them with free AI, builds a **tailored one-page CV (PDF)** and a proposal for each good one, and sends them to Telegram with **Send application / Open job / I applied / Got a reply / Skip** buttons. It learns from replies and tells you which skills employers keep asking for.
 
 Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs/decisions.md](docs/decisions.md)**
 
@@ -48,6 +48,7 @@ Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs
 | 06 | [n8n online and safe](lessons/06-n8n.md) | ✅ Tested |
 | 07 | [A Telegram AI bot: text and voice in and out](lessons/07-telegram-voice-bot.md) | ✅ Tested (built before the n8n track) |
 | 08 | [Backups: nightly .zip files on the server](lessons/08-backups-monitoring.md) | ⚠️ Written, install pending |
+| 09 | [**Job Hunter**: find remote contract jobs, tailored CV + proposal, apply from Telegram](lessons/09-job-hunter.md) · [job-hunter.json](workflows/job-hunter.json) | ⚠️ Written, logic tested; first run on the server pending |
 
 **Part 2 — The n8n track: build the Job Hunter, one step at a time**
 
