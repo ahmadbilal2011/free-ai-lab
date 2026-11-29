@@ -21,7 +21,8 @@ node("Job Hunter form","n8n-nodes-base.formTrigger",2.2,[-440,200],{"path":form_
    {"fieldLabel":"Job title","fieldType":"text"},{"fieldLabel":"Company","fieldType":"text"},{"fieldLabel":"Job link","fieldType":"text"},
    {"fieldLabel":"Contact email (if any)","fieldType":"email"},{"fieldLabel":"Job description","fieldType":"textarea"}]},
  "options":{"respondWithOptions":{"values":{"formSubmittedText":"Got it. Results arrive on Telegram in a few minutes."}}}}, webhookId=str(uuid.uuid4()))
-node("Telegram button","n8n-nodes-base.webhook",2,[-440,420],{"httpMethod":"GET","path":"job-hunter","responseMode":"responseNode","options":{}}, webhookId=str(uuid.uuid4()))
+# a form-started workflow can't contain "Respond to Webhook", so the button link answers at once and the result goes to Telegram
+node("Telegram button","n8n-nodes-base.webhook",2,[-440,420],{"httpMethod":"GET","path":"job-hunter","responseMode":"onReceived","options":{"responseData":'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;padding:28px;max-width:560px;margin:auto"><h2>Job Hunter</h2><p>✅ Got it. The result arrives on Telegram in a few seconds.</p><p style="color:#777;font-size:14px">You can close this page.</p></body>',"responseContentType":"text/html; charset=utf-8"}}, webhookId=str(uuid.uuid4()))
 codeN("Settings","settings.js",[-200,200])
 for t in ["Every morning 07:00","Job Hunter form","Telegram button"]: link(t,"Settings")
 codeN("Searching?","only_search.js",[40,0]); link("Settings","Searching?")
@@ -54,16 +55,16 @@ for i,(n,u,h) in enumerate(srcs):
 codeN("Combine & clean","combine.js",[1840,0]); link(prev,"Combine & clean")
 codeN("Jobs to score","jobs_only.js",[2080,0]); link("Combine & clean","Jobs to score"); link("Pasted job","Jobs to score")
 codeN("Nothing new?","nothing_new.js",[2080,-200]); link("Combine & clean","Nothing new?")
-def ai(name,pos):
+def ai(name,pos,gap=4500):
     return node(name,"n8n-nodes-base.httpRequest",4.2,pos,{"method":"POST","url":"={{ "+SET+".aiUrl }}","authentication":"predefinedCredentialType","nodeCredentialType":"openAiApi",
       "sendBody":True,"specifyBody":"json","jsonBody":"={{ JSON.stringify($json.ai_request) }}",
-      "options":{"batching":{"batch":{"batchSize":1,"batchInterval":2500}},"timeout":120000}},
+      "options":{"batching":{"batch":{"batchSize":1,"batchInterval":gap}},"timeout":120000}},
       retryOnFail=True,maxTries=3,waitBetweenTries=5000,onError="continueRegularOutput",
       credentials={"openAiApi":{"id":"","name":"AI smart"}})
 ai("Score job",[2320,0]); link("Jobs to score","Score job")
 codeN("Pick best","pick_best.js",[2560,-80]); link("Score job","Pick best")
 codeN("Daily report","report.js",[2560,200]); link("Score job","Daily report")
-ai("Tailor CV + proposal",[2800,-80]); link("Pick best","Tailor CV + proposal")
+ai("Tailor CV + proposal",[2800,-80],8000); link("Pick best","Tailor CV + proposal")
 codeN("Build CV","build_cv.js",[3040,-80]); link("Tailor CV + proposal","Build CV")
 node("Make PDF","n8n-nodes-base.httpRequest",4.2,[3280,-80],{"method":"POST","url":"http://gotenberg:3000/forms/chromium/convert/html","sendBody":True,"contentType":"multipart-form-data",
   "bodyParameters":{"parameters":[{"parameterType":"formBinaryData","name":"files","inputDataFieldName":"data"},{"parameterType":"formData","name":"printBackground","value":"true"},{"parameterType":"formData","name":"preferCssPageSize","value":"true"}]},
@@ -85,8 +86,7 @@ node("Telegram: proposal","n8n-nodes-base.telegram",1.2,[4240,-180],{"chatId":ch
 link("Telegram: CV + buttons","Telegram: proposal")
 node("Telegram: report","n8n-nodes-base.telegram",1.2,[2800,240],{"chatId":chat,"text":"={{ $json.text }}","additionalFields":{"appendAttribution":False,"disable_web_page_preview":True}},credentials=TG,onError="continueRegularOutput")
 link("Nothing new?","Telegram: report"); link("Daily report","Telegram: report")
-node("Show page","n8n-nodes-base.respondToWebhook",1.1,[280,560],{"respondWith":"text","responseBody":"={{ $json.page }}","options":{"responseHeaders":{"entries":[{"name":"Content-Type","value":"text/html; charset=utf-8"}]}}})
-link("Button clicked","Show page")
+link("Button clicked","Telegram: report")
 codeN("Send application?","send_only.js",[280,760]); link("Button clicked","Send application?")
 link("Send application?","Build CV")
 node("Send application email","n8n-nodes-base.emailSend",2.1,[4000,420],{"fromEmail":"={{ "+SET+".fromEmail }}","toEmail":"={{ $json.contact_email }}","subject":"={{ $json.subject }}","emailFormat":"text","text":"={{ $json.emailText }}",
@@ -94,6 +94,6 @@ node("Send application email","n8n-nodes-base.emailSend",2.1,[4000,420],{"fromEm
 link("To email","Send application email")
 codeN("Mark sent","mark_sent.js",[4240,420]); link("Send application email","Mark sent")
 link("Mark sent","Telegram: report")
-wf={"name":"Job Hunter","nodes":nodes,"connections":conns,"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","timezone":"Asia/Riyadh"},"pinData":{}}
+wf={"name":"Job Hunter","nodes":nodes,"connections":conns,"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","timezone":"Asia/Riyadh","binaryMode":"separate"},"pinData":{}}
 json.dump(wf,open(sys.argv[1],'w'),indent=1,ensure_ascii=False)
 print(len(nodes),"nodes; form path",form_path)

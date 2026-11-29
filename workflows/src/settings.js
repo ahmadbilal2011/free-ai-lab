@@ -3,14 +3,15 @@ const S = {
   telegramChatId: 'YOUR_TELEGRAM_ID',              // the number from your "Only me" node
   n8nUrl: 'https://n8n-YOUR-IP-WITH-DASHES.sslip.io', // your n8n address, no / at the end
   aiUrl: 'http://bifrost:8080/v1/chat/completions',  // Bifrost (Lesson 05)
-  aiModel: 'groq/openai/gpt-oss-120b',               // any model your Bifrost key allows
+  aiModel: 'gemini/gemini-2.5-flash-lite',            // scores every job (big free allowance); any model your Bifrost key allows
+  tailorModel: 'gemini/gemini-2.5-flash',            // writes CV + proposal for the best ones
   jsonMode: true,                                    // set false if your model rejects response_format
   jsearchKey: '',      // free RapidAPI key for JSearch (LinkedIn, Indeed, Glassdoor…). Empty = skipped
   adzunaAppId: '',     // free Adzuna developer app_id. Empty = skipped
   adzunaAppKey: '',    // free Adzuna developer app_key
   maxJobs: 50,         // jobs scored per day
   maxTailored: 15,     // best jobs that get a tailored CV + proposal per day (free AI budget)
-  minScore: 7,         // fit score needed to get a CV + proposal (1-10)
+  minScore: 6,         // fit score needed to get a CV + proposal (1-10); 6 includes strong matches that may be permanent
   fromEmail: 'YOUR_SENDING_EMAIL',   // the address your SMTP credential sends from
   myName: 'Ahmad Bilal',
 };

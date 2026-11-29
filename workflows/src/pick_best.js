@@ -30,7 +30,7 @@ return best.map((j) => {
   const user = JSON.stringify({ job: { title: j.title, company: j.company, source: j.source, location: j.location, pay: j.salary, type: j.contract, description: String(j.description).slice(0, 6000) },
     master_cv: { headlines: M.headlines, summary: M.summary, skills: M.skills, roles: M.roles.slice(0, 3).map((r) => ({ key: r.key, company: r.company, dates: r.dates, facts: r.facts })), certifications: M.certifications, availability: M.availability },
     proposals_that_got_replies: winners });
-  const req = { model: S.aiModel, temperature: 0.4, max_tokens: 2200, messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: user }] };
+  const req = { model: S.tailorModel || S.aiModel, temperature: 0.4, max_tokens: 2200, messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: user }] };
   if (S.jsonMode) req.response_format = { type: 'json_object' };
   return { json: { ...j, ai_request: req } };
 });

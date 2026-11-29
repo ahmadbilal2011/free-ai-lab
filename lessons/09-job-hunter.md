@@ -8,7 +8,7 @@ Every morning at 07:00 (or whenever you press the form), it:
 1. Searches **13 job feeds**. **LinkedIn first**, plus Indeed, Glassdoor, ZipRecruiter and many more through JSearch (Google for Jobs), Adzuna (UK, USA, Australia), Himalayas, Jobicy, RemoteOK, Remotive, Arbeitnow, We Work Remotely and Working Nomads. That's well over 50 job sites, all through their allowed free APIs and feeds.
 2. Keeps up to **50 new remote jobs** that match your roles (Linux, Kubernetes/OpenShift, cloud, DevOps/SRE, infrastructure, IT manager/lead), without duplicates or jobs seen before.
 3. **Scores** each one with AI (fit 1–10, contract type, region, SAR/month, contact email).
-4. For the best ones (score 7+, up to 15 a day): a **tailored one-page CV (PDF)** built only from your master CV, plus a **120–160 word proposal**, sent to Telegram with buttons:
+4. For the best ones (score 6+, up to 15 a day): a **tailored one-page CV (PDF)** built only from your master CV, plus a **120–160 word proposal**, sent to Telegram with buttons:
    `✉️ Send application` · `🔗 Open job` · `✅ I applied` · `💬 Got a reply` · `⏭ Skip`
 5. **Learns:** proposals that got a reply guide the next ones, and the daily report lists skills employers keep asking for that your CV lacks, so you can add the true ones.
 
@@ -68,7 +68,7 @@ bash install-gotenberg.sh
 - **Job has an email:** check the CV and proposal → **Send application**. You get "✅ Sent" on Telegram, with a copy in your inbox (BCC).
 - **No email (LinkedIn, most boards):** **Open job** → attach the CV from Telegram → paste the proposal → **I applied**.
 - **They answer:** tap **Got a reply**. That's what teaches the next proposals.
-- **Change the numbers** in Settings: `maxJobs` (default 50), `maxTailored` (15), `minScore` (7).
+- **Change the numbers** in Settings: `maxJobs` (default 50), `maxTailored` (15), `minScore` (6).
 
 ## If something goes wrong
 
@@ -76,7 +76,7 @@ bash install-gotenberg.sh
 |---|---|
 | Report says `JSearch …: ✗ 401` / `Adzuna …: ✗ 400` | Key missing or wrong in Settings (other boards still work) |
 | CVs arrive as `.html` | Gotenberg isn't installed or running: step 1 |
-| `AI errors: N` in the report | Free-tier limit or wrong model name: change `aiModel` in Settings, or lower `maxJobs`. Failed jobs are retried the next day |
+| `AI errors: N` in the report | Free-tier limit or wrong model name: change `aiModel` / `tailorModel` in Settings (Gemini Flash-Lite has the biggest free allowance; Groq gpt-oss-120b allows only a few long requests a minute), or lower `maxJobs`. Failed jobs are retried the next run |
 | AI answers aren't JSON | Set `jsonMode: false` in Settings if your model rejects `response_format` |
 | Buttons say "link not valid" | That run was an editor test; run from the form or the schedule |
 | "Send application" → email failed | Check the SMTP credential; tap the button again |
