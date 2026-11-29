@@ -24,7 +24,7 @@ You ──► https://ai-<ip>.sslip.io  (Bifrost's web page, with its own login)
    Requests*. Nothing breaks: Bifrost switches to the next provider.
 
 **Privacy rule:** personal or customer data only goes to providers that don't train on it. Free tiers (Gemini's
-included) may use prompts to improve their products, so **SAR customer data never goes to free AI**.
+included) may use prompts to improve their products, so **other people's personal data never goes to free AI**.
 
 > A **Gemini Pro / Claude Pro subscription is not an API key.** Gemini Pro includes monthly Google Cloud credits,
 > but using them needs a billing account (a card), so this course uses the free AI Studio key instead.
@@ -76,7 +76,7 @@ older version of this course it also stops the old LiteLLM gateway; its folder i
 | SambaNova | cloud.sambanova.ai | OpenAI-compatible: `https://api.sambanova.ai/v1` |
 
 Providers that aren't in Bifrost's list are added as **custom / OpenAI-compatible** with the address above.
-Never send customer data (SAR requests) to free models that may train on it.
+Never send other people's personal data to free models that may train on it.
 
 ## Step 4: Levels of work = virtual keys
 

@@ -3,7 +3,9 @@
 **Goal:** understand the five words everything in n8n is built on (**workflow, node, trigger, item, execution**) by building a tiny workflow and reading its data yourself.
 
 **Time:** 25 minutes. **Cost:** $0. **Before you start:** Lesson 06 done; you can sign in at `https://n8n-<your-ip-with-dashes>.sslip.io`.
-Nothing in this lesson touches the terminal, the SAR site or your other workflows.
+Nothing in this lesson touches the terminal or your other workflows.
+
+The example data is what the whole track builds towards: **remote contract jobs** that n8n will later find, score and answer for you.
 
 ---
 
@@ -38,22 +40,22 @@ And two ways to run:
 
      | Name | Type | Value |
      |---|---|---|
-     | `customer` | String | `Ahmad` |
-     | `sar_amount` | Number | `500` |
-     | `city` | String | `Riyadh` |
+     | `title` | String | `Senior OpenShift Engineer` |
+     | `company` | String | `Nordlicht Cloud GmbH` |
+     | `rate_usd_hour` | Number | `85` |
 
 6. Click **Execute step** (top right of the node window). The right side, **OUTPUT**, now shows your data.
-7. Close the node window (**Back to canvas** or Esc). Rename the node: click it once, press **F2**, type `Customer details`.
+7. Close the node window (**Back to canvas** or Esc). Rename the node: click it once, press **F2**, type `Job details`.
 
 ### Read the output three ways
 
-Open **Customer details** again and switch the OUTPUT view at the top of the panel:
+Open **Job details** again and switch the OUTPUT view at the top of the panel:
 
 | View | Shows | Use it when |
 |---|---|---|
-| **Schema** | Field names and types (`customer` *abc*, `sar_amount` *#*) | You want to know *what* fields exist |
+| **Schema** | Field names and types (`title` *abc*, `rate_usd_hour` *#*) | You want to know *what* fields exist |
 | **Table** | One row per item, one column per field | You have many items |
-| **JSON** | The raw data: `[ { "customer": "Ahmad", "sar_amount": 500, "city": "Riyadh" } ]` | You want the exact truth |
+| **JSON** | The raw data: `[ { "title": "Senior OpenShift Engineer", "company": "Nordlicht Cloud GmbH", "rate_usd_hour": 85 } ]` | You want the exact truth |
 
 The JSON view is the important one: `[ ]` is a **list of items**, each `{ }` is **one item**, and inside it are **fields** (`"name": value`). Text has quotes, numbers don't.
 
@@ -61,25 +63,25 @@ The JSON view is the important one: `[ ]` is a **list of items**, each `{ }` is 
 
 ## Part C — Many items: the node runs once per item
 
-Real data usually comes in lists (10 orders, 50 rows). Let's give the trigger three customers.
+Real data usually comes in lists (50 job posts, 10 emails). Let's give the trigger three jobs.
 
 1. Open the trigger node (*When clicking 'Execute workflow'*). In its OUTPUT panel click **Set mock data** (or the ✏️ pencil), paste this, and click **Save**:
 
    ```json
    [
-     { "customer": "Ahmad", "sar_amount": 500 },
-     { "customer": "Usman", "sar_amount": 1200 },
-     { "customer": "Sara",  "sar_amount": 75 }
+     { "title": "Senior OpenShift Engineer (Contract, 6 months)", "company": "Nordlicht Cloud GmbH", "rate_usd_hour": 85 },
+     { "title": "Kubernetes Platform Lead (B2B)", "company": "Harbor Data Ltd", "rate_usd_hour": 70 },
+     { "title": "Junior Linux Admin", "company": "QuickHost LLC", "rate_usd_hour": 25 }
    ]
    ```
 
    The trigger now always outputs these 3 items. The 📌 pin icon means **"pinned data"**: n8n reuses it instead of running the node. Handy while building.
-2. Open **Customer details** and change it so it *adds* to the data instead of replacing it:
-   - Delete the `customer` and `sar_amount` fields (🗑 next to each). Keep `city`.
+2. Open **Job details** and change it so it *adds* to the data instead of replacing it:
+   - Delete the three fields (🗑 next to each), then **Add Field**: `status`, String, `new`.
    - Turn on **Include Other Input Fields** (Input fields to include: **All**).
 3. Click **Execute workflow** at the bottom of the canvas.
 
-✅ **Check:** both nodes have a green ✓, the line between them says **3 items**, and the **Table** view of *Customer details* shows three rows, each with `customer`, `sar_amount` and `city = Riyadh`.
+✅ **Check:** both nodes have a green ✓, the line between them says **3 items**, and the **Table** view of *Job details* shows three rows, each with `title`, `company`, `rate_usd_hour` and `status = new`.
 
 You never told n8n to loop: **every node automatically runs once for each item it receives.** This is the single most important idea in n8n.
 
@@ -95,16 +97,16 @@ Make sure the workflow is saved: the top bar shows **Saved**. If it shows **Save
 
 ## Part E — Try it yourself (5 minutes)
 
-1. Add a fourth customer to the mock data (`"customer": "Bilal", "sar_amount": 300`). Run again → **4 items**.
-2. In *Customer details*, add a field `currency` (String) `SAR`. Run → every item gets it.
-3. Change `sar_amount` of one customer to `"abc"` (with quotes) in the mock data. Look at the **Schema** view: the type changes from *#* to *abc*. Put it back to a number.
-4. Unpin the trigger (📌 icon → **Unpin**) and run: the trigger now outputs **1 empty item**, so *Customer details* outputs 1 item with only `city` and `currency`. Pin the data again (**Set mock data**) before you leave.
+1. Add a fourth job to the mock data (`"title": "Cloud Architect (AWS)", "company": "Bluegate", "rate_usd_hour": 95`). Run again → **4 items**.
+2. In *Job details*, add a field `remote` (String) `yes`. Run → every item gets it.
+3. Change `rate_usd_hour` of one job to `"abc"` (with quotes) in the mock data. Look at the **Schema** view: the type changes from *#* to *abc*. Put it back to a number.
+4. Unpin the trigger (📌 icon → **Unpin**) and run: the trigger now outputs **1 empty item**, so *Job details* outputs 1 item with only `status` and `remote`. Pin the data again (**Set mock data**) before you leave. Keep exactly the **3 jobs** above (remove the 4th) for n8n 02.
 
 ## Checklist
 
 - [ ] Workflow `n8n 01 — first workflow` saved, 2 nodes, both green after a run
 - [ ] I can switch between Schema, Table and JSON and explain what `[ ]` and `{ }` mean
-- [ ] With 3 pinned items, *Customer details* outputs 3 items without any loop
+- [ ] With 3 pinned jobs, *Job details* outputs 3 items without any loop
 - [ ] I found my runs under **Executions**
 
 ## Check your understanding
@@ -133,8 +135,8 @@ Make sure the workflow is saved: the top bar shows **Saved**. If it shows **Save
 | No **Set mock data** link on the trigger | Run the workflow once first, then use the ✏️ pencil in the OUTPUT panel (**Edit output**) |
 | *"JSON parameter needs to be valid JSON"* | Every text needs double quotes `" "`, items are separated by commas, no comma after the last one |
 | The line says **1 item** after pinning | The pin wasn't saved: open the trigger, check the 📌 is shown, paste and **Save** again |
-| Only `city` in the output | **Include Other Input Fields** is off |
+| Only `status` in the output | **Include Other Input Fields** is off |
 
 ## Next
 
-**[n8n 02 — Data and expressions](02-data-and-expressions.md):** use `{{ }}` to calculate with your data, e.g. turn `sar_amount` into PKR for each customer, and add today's date with `$now`.
+**[n8n 02 — Data and expressions](02-data-and-expressions.md):** use `{{ }}` to calculate with your data, e.g. turn each job's hourly rate into a monthly amount, and add today's date with `$now`.

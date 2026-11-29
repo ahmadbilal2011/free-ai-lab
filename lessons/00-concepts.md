@@ -9,10 +9,9 @@ Before creating anything, here's **what we're building** and the handful of idea
 Learn **n8n**, step by step, on a server you own:
 
 - **First, the foundation (Lessons 01–08):** a free Oracle server, made safe, with Docker, a switchboard for free AI models (Bifrost), n8n online with HTTPS, and daily backups.
-- **Then n8n itself (the n8n track):** one idea per lesson, with a small workflow you build and test yourself: nodes and data, expressions, triggers, logic, APIs, code, errors, storage, AI, and finally small real projects.
+- **Then n8n itself (the n8n track):** one idea per lesson, all building one real project, a **Job Hunter**: it finds remote contract jobs, scores them with free AI, writes proposals and sends them after you tap **Apply**.
 - It costs **$0**: free and open-source software, Oracle's Always Free server, and free AI tiers.
 
-New goals come after the n8n track.
 
 ## 2. The design
 
@@ -21,7 +20,7 @@ New goals come after the n8n track.
           │  HTTPS
           ▼
  ☁️  SERVER  (Oracle Always Free, on 24/7)
-      • Apache ......... the one public door: HTTPS, logins, fail2ban (the SAR→PKR site lives here too)
+      • Apache ......... the one public door: HTTPS, logins, fail2ban
       • n8n ............ where you build workflows, in a web page
       • Bifrost ........ AI switchboard: many free AI models, added in a web page, automatic fallback
       • backups ........ a zip every night in /data/backups

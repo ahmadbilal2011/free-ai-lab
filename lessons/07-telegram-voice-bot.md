@@ -130,10 +130,10 @@ Then **Publish** the workflow.
 ## Limits to know
 
 - **ElevenLabs free plan:** about 10 minutes of speech a month, pre-made voices only via the API. Replies are spoken up to 600 characters.
-- **Gemini free tier:** small per-minute and per-day limits, and Google may use free-tier data to improve its products. **Never send SAR customer data to free AI.**
+- **Gemini free tier:** small per-minute and per-day limits, and Google may use free-tier data to improve its products. **Never send other people's personal data to free AI.**
 - When both voices fail, the bot still replies in text.
 
 ## Next
 
 - **Lesson 08 — Backups**: protect everything built so far.
-- Automations: SAR→PKR rate alert, new SAR request alert, morning summary.
+- The n8n track: the Job Hunter.

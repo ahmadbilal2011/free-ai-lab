@@ -2,10 +2,13 @@
 
 Newest entries at the top.
 
-## 2026-11-29 — n8n 02: data and expressions
+## 2026-11-29 — New goal: the Job Hunter
 
-- **n8n 02** written: Fixed vs Expression, `$json`, drag and drop, SAR→PKR with `.round()`, messages with `.format()`, a ternary, `$now` / `$today` with Luxon formats, `$('Node').item.json`
-- Every expression checked against n8n's source (`round`, `format`) and run with the real Luxon library in Asia/Riyadh; the lesson's expected results are those outputs
+- The n8n track now builds one real project: a **Job Hunter** (find up to 50 remote contract jobs a day from free job-board APIs, score them with free AI, write proposals, send after **Apply** on Telegram)
+- The SAR→PKR site is out of the course (no examples, no mentions in lessons); it only shares the server
+- n8n 01 and n8n 02 use 3 sample remote jobs: hourly rate → SAR/month (×160 h ×3.75), apply/skip at 30,000 SAR, email subject, dates. Results checked against n8n's source (`round`, `format`) and real Luxon
+- `prompts/job-fit-and-proposal.md`: the scoring and proposal prompt, plus rules against invented emails, pay and achievement numbers (a PROVEN RESULTS list to fill in)
+- Free job sources checked: Himalayas, Jobicy, RemoteOK, Remotive (24 h delay, few calls a day), Arbeitnow, We Work Remotely RSS. LinkedIn / Upwork: no free allowed API, so they come in through a paste form
 
 ## 2026-11-20 — Clean-up: no Jarvis, learn n8n first
 

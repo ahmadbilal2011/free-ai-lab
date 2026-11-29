@@ -224,3 +224,15 @@ Single node, no public HTTPS needed (Tailscale gives certificates), and RAM goes
 - Kept on purpose: n8n's folder `~/lab/jarvis` and the Docker network `jarvis`. They're internal names; renaming them
   means moving n8n's database and re-wiring Bifrost and backups, a risk with no benefit right now.
 - The n8n track teaches one idea per lesson, built by hand in the n8n web UI, each with a check that proves it works.
+
+## 2026-11-29 — New goal: the Job Hunter; SAR site out of the course
+
+- The n8n track is taught through one project: find remote contract jobs, score them with AI (the user's prompt),
+  write proposals, send after approval.
+- Sources: job boards' own free public APIs / feeds only (Himalayas, Jobicy, RemoteOK, Remotive, Arbeitnow, WWR RSS),
+  each with a link back as their terms ask. LinkedIn and Upwork have no free allowed API and forbid scraping: a Form
+  trigger lets the user paste those posts.
+- No automatic form-filling on job sites; no email without the user's **Apply**; at most 50 a day, to protect the
+  sender's reputation.
+- The prompt only uses facts from the post and the user's real profile; a PROVEN RESULTS list replaces made-up metrics.
+- The SAR→PKR site is not part of this course; it only shares the server, and the install scripts still leave it untouched.

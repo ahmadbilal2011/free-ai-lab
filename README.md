@@ -1,12 +1,24 @@
 # free-ai-lab
 
-Learn **n8n** step by step, at **$0**, on your own free server. A beginner's lab notebook.
+Learn **n8n** step by step, at **$0**, on your own free server, by building one real project: a **Job Hunter**.
 
-## Goal
+## Goal: the Job Hunter
 
-1. **Foundation:** a free Oracle server, made safe, with Docker, a switchboard for free AI models (Bifrost), n8n online with HTTPS, and nightly backups. *(Done.)*
-2. **The n8n track:** one idea per lesson, with a small workflow you build and test yourself, from your first node to AI agents and real projects.
-3. **New goals** come after the n8n track.
+An n8n workflow that works for me every morning:
+
+1. **Finds** up to **50 remote** contract / freelance / B2B jobs from free job boards (and any job I paste in a form).
+2. **Scores** each one with free AI against my profile: Linux, Kubernetes/OpenShift, cloud, DevOps/SRE, infra lead; target **≥ 30,000 SAR/month**.
+3. **Writes** a tailored proposal (120–160 words), email subject and 3 bullets: [the prompt](prompts/job-fit-and-proposal.md).
+4. **Asks me** on Telegram: **Apply / Skip**.
+5. **Sends** on Apply: an email with my CV when the post gives an address, or the link plus ready text to paste.
+
+Honest limits:
+
+| You might expect | Reality |
+|---|---|
+| n8n fills in apply forms on job sites | No. Every site's form is different and most forbid bots. n8n prepares everything; you click submit |
+| LinkedIn / Upwork jobs found automatically | They have no free, allowed job-search API. Paste those posts into the Job Hunter's form and get the proposal in seconds |
+| 50 emails sent by themselves | Sent only after your **Apply**. Mass automatic emails get your address flagged as spam |
 
 Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs/decisions.md](docs/decisions.md)**
 
@@ -17,7 +29,6 @@ Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs
                                              ▼
  ☁️  Oracle VM (Ubuntu, Arm, 2 OCPU / 12 GB — Always Free, on 24/7)
       ├── Apache ........ the only public door (80/443): Let's Encrypt HTTPS, fail2ban on logins
-      │                   also serves my separate SAR→PKR calculator site, untouched
       ├── Docker ........ every app in its own container (autoheal restarts frozen ones)
       ├── n8n ........... where I build workflows (owner login + 2FA)
       ├── Bifrost ....... AI switchboard: free AI models added in a web page, automatic fallback;
@@ -49,27 +60,26 @@ Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs
 | 04 | [Tailscale: a private network for your devices](lessons/04-tailscale.md) | ⏸ Optional, not used now |
 | 05 | [The AI switchboard: free AI keys, added in a web page (Bifrost)](lessons/05-ai-switchboard.md) | ✅ Tested |
 | 06 | [n8n online and safe](lessons/06-n8n.md) | ✅ Tested |
-| 07 | [A Telegram AI bot: text and voice in and out](lessons/07-telegram-voice-bot.md) | ✅ Tested (built before the n8n track; rebuilt cleanly in n8n 13) |
+| 07 | [A Telegram AI bot: text and voice in and out](lessons/07-telegram-voice-bot.md) | ✅ Tested (built before the n8n track) |
 | 08 | [Backups: nightly .zip files on the server](lessons/08-backups-monitoring.md) | ⚠️ Written, install pending |
 
-**Part 2 — The n8n track (step by step)**
+**Part 2 — The n8n track: build the Job Hunter, one step at a time**
 
-| # | Lesson | What you can do after it | Status |
+| # | Lesson | Job Hunter piece you build | Status |
 |---|---|---|---|
-| n8n 01 | [Your first workflow](lessons/n8n/01-first-workflow.md): trigger, nodes, run, items, the three data views, executions | Build and run a 3-node workflow and read its data | ✅ Written |
-| n8n 02 | [Data and expressions](lessons/n8n/02-data-and-expressions.md): `{{ }}`, `$json`, drag and drop, dates with `$now` | Calculate and reshape data (e.g. SAR → PKR) | ✅ Written |
-| n8n 03 | Triggers: Schedule, Webhook (test vs production URL), Form; Publish | Workflows that start by themselves | ⬜ |
-| n8n 04 | Logic: If, Switch, Filter, Merge | Different paths for different data | ⬜ |
-| n8n 05 | Many items: lists, Split Out, Aggregate, Loop Over Items | Handle 1 or 1,000 records the same way | ⬜ |
-| n8n 06 | Talk to APIs: HTTP Request, credentials (free exchange-rate API) | Pull live data from any web service | ⬜ |
-| n8n 07 | The Code node: small JavaScript when nodes aren't enough | Custom logic in a few lines | ⬜ |
-| n8n 08 | Errors: error outputs, retries, an Error workflow that tells you on Telegram | Workflows that fail loudly and safely | ⬜ |
-| n8n 09 | Storing data: n8n Data tables | Keep lists and history between runs | ⬜ |
-| n8n 10 | AI nodes: Basic LLM Chain, structured output, Bifrost models | Summarise, classify and extract with free AI | ⬜ |
-| n8n 11 | AI Agent: tools and memory | An assistant that uses your workflows as tools | ⬜ |
-| n8n 12 | Sub-workflows: build once, reuse everywhere | Tidy, reusable building blocks | ⬜ |
-| n8n 13 | Projects: SAR→PKR rate alert; the Telegram voice bot rebuilt cleanly | Real automations from scratch | ⬜ |
-| n8n 14 | Good habits: names, notes, versions, export to GitHub, backups | Workflows you can trust and restore | ⬜ |
+| n8n 01 | [Your first workflow](lessons/n8n/01-first-workflow.md): trigger, nodes, items, data views, executions | 3 sample jobs flowing through a workflow | ✅ Written |
+| n8n 02 | [Data and expressions](lessons/n8n/02-data-and-expressions.md): `{{ }}`, `$json`, `.round()`, `.format()`, `$now` | Hourly rate → SAR/month, apply/skip, email subject | ✅ Written |
+| n8n 03 | Triggers: Schedule, Form, Webhook; what **Publish** does | Search every morning; a form where you paste any job (LinkedIn, Upwork…) | ⬜ |
+| n8n 04 | HTTP Request: calling free job APIs | Live remote jobs from Himalayas, Jobicy, RemoteOK, Remotive | ⬜ |
+| n8n 05 | Many items: one shape, Merge, Remove Duplicates, Limit | All boards in one clean list, max 50 a day | ⬜ |
+| n8n 06 | Logic: Filter, If, Switch | Keep only remote Linux / Kubernetes / cloud / DevOps contract roles | ⬜ |
+| n8n 07 | AI: Basic LLM Chain + Structured Output Parser, through Bifrost | **Your prompt**: fit score, region, SAR/month, proposal, 3 bullets | ⬜ |
+| n8n 08 | Storing data: n8n Data tables | Remember every job seen, its score and status; never twice | ⬜ |
+| n8n 09 | Telegram with buttons | Morning digest of the best jobs: **Apply / Skip** on each | ⬜ |
+| n8n 10 | Gmail | On **Apply**: email with your CV if the post has an email; otherwise the link + ready text to paste | ⬜ |
+| n8n 11 | Code node | Clean HTML descriptions, salary text → numbers | ⬜ |
+| n8n 12 | Errors and monitoring | A failed source or AI error tells you on Telegram; the rest keeps going | ⬜ |
+| n8n 13 | Sub-workflows and good habits | Each source a reusable piece; export to GitHub; weekly report | ⬜ |
 
 Status: **Tested** = run for real and working · **Written** = ready to run · ⬜ = planned
 

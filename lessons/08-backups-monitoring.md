@@ -22,7 +22,7 @@ Every night at **03:30** the server writes one zip file: `/data/backups/lab-YYYY
 | Left out | Why |
 |---|---|
 | Moved-aside folders (`n8n.old-*`, `brain.retired-*`, `.env.old-*`) | Old copies, not needed |
-| The SAR calculator site | A separate project, untouched by this course |
+| Other websites on the server | Not part of this course, untouched |
 
 - **Consistency:** n8n and Bifrost keep their data in SQLite database files, and copying one while it's being written
   can give a broken copy. So the backup **stops them for a few seconds** and starts them again right after, even if the
@@ -126,7 +126,7 @@ Oracle may **reclaim** an Always Free VM it considers idle. An A1 VM counts as i
 sudo lab-status      # "Memory used": a yellow note appears below 20%
 ```
 
-Real services (the SAR site, n8n, Bifrost, Telegram traffic, scheduled workflows) are the honest way to stay above
+Real services (n8n, Bifrost, Telegram traffic, scheduled workflows) are the honest way to stay above
 the line. We don't run fake "busy" programs to trick Oracle. And this is exactly why **Part D matters**: if the VM
 is ever reclaimed, only the copy on your laptop survives.
 
