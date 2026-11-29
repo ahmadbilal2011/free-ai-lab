@@ -57,7 +57,7 @@ Plan: **[docs/roadmap.md](docs/roadmap.md)** · Why it's built this way: **[docs
 | # | Lesson | What you can do after it | Status |
 |---|---|---|---|
 | n8n 01 | [Your first workflow](lessons/n8n/01-first-workflow.md): trigger, nodes, run, items, the three data views, executions | Build and run a 3-node workflow and read its data | ✅ Written |
-| n8n 02 | Data and expressions: `{{ }}`, `$json`, drag and drop, dates with `$now` | Calculate and reshape data (e.g. SAR → PKR) | ⬜ |
+| n8n 02 | [Data and expressions](lessons/n8n/02-data-and-expressions.md): `{{ }}`, `$json`, drag and drop, dates with `$now` | Calculate and reshape data (e.g. SAR → PKR) | ✅ Written |
 | n8n 03 | Triggers: Schedule, Webhook (test vs production URL), Form; Publish | Workflows that start by themselves | ⬜ |
 | n8n 04 | Logic: If, Switch, Filter, Merge | Different paths for different data | ⬜ |
 | n8n 05 | Many items: lists, Split Out, Aggregate, Loop Over Items | Handle 1 or 1,000 records the same way | ⬜ |

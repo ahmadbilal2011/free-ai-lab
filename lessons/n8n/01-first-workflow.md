@@ -137,4 +137,4 @@ Make sure the workflow is saved: the top bar shows **Saved**. If it shows **Save
 
 ## Next
 
-**n8n 02 — Data and expressions:** use `{{ }}` to calculate with your data, e.g. turn `sar_amount` into PKR for each customer, and add today's date with `$now`.
+**[n8n 02 — Data and expressions](02-data-and-expressions.md):** use `{{ }}` to calculate with your data, e.g. turn `sar_amount` into PKR for each customer, and add today's date with `$now`.

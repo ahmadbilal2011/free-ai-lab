@@ -2,6 +2,11 @@
 
 Newest entries at the top.
 
+## 2026-11-29 — n8n 02: data and expressions
+
+- **n8n 02** written: Fixed vs Expression, `$json`, drag and drop, SAR→PKR with `.round()`, messages with `.format()`, a ternary, `$now` / `$today` with Luxon formats, `$('Node').item.json`
+- Every expression checked against n8n's source (`round`, `format`) and run with the real Luxon library in Asia/Riyadh; the lesson's expected results are those outputs
+
 ## 2026-11-20 — Clean-up: no Jarvis, learn n8n first
 
 - Removed Jarvis Live and OpenJarvis from the course and repo (Lessons 09, 10, 14, 15, their scripts, the dashboard code, the agents workflow, images). They remain only in the git history
