@@ -3,9 +3,9 @@
 **Download:** [workflows/job-hunter.json](../workflows/job-hunter.json) (on GitHub: open it → **Download raw file**, the ↓ icon top right).
 **Before you start:** Lessons 05 (Bifrost), 06 (n8n) and 07 (Telegram bot) are done.
 
-Every morning at 07:00 (or whenever you press the form), it:
+Every day at 07:00 and 15:00 (or whenever you press the form), it:
 
-1. Searches **13 job feeds**. **LinkedIn first**, plus Indeed, Glassdoor, ZipRecruiter and many more through JSearch (Google for Jobs), Adzuna (UK, USA, Australia), Himalayas, Jobicy, RemoteOK, Remotive, Arbeitnow, We Work Remotely and Working Nomads. That's well over 50 job sites, all through their allowed free APIs and feeds.
+1. Searches **26 job feeds**. **LinkedIn first** (LinkedIn posts via Tavily/Serper, plus Easy Apply buttons), plus Indeed, Glassdoor, ZipRecruiter and many more through JSearch (Google for Jobs), Adzuna (UK, USA, Australia), Himalayas, Jobicy, RemoteOK, Remotive, Arbeitnow, We Work Remotely and Working Nomads. That's well over 50 job sites, all through their allowed free APIs and feeds.
 2. Keeps up to **50 new remote jobs** that match your roles (Linux, Kubernetes/OpenShift, cloud, DevOps/SRE, infrastructure, IT manager/lead), without duplicates or jobs seen before.
 3. **Scores** each one with AI (fit 1–10, contract type, region, SAR/month, contact email).
 4. For the best ones (score 6+, up to 15 a day): a **tailored one-page CV (PDF)** built only from your master CV, plus a **120–160 word proposal**, sent to Telegram with buttons:
@@ -69,6 +69,64 @@ bash install-gotenberg.sh
 - **No email (LinkedIn, most boards):** **Open job** → attach the CV from Telegram → paste the proposal → **I applied**.
 - **They answer:** tap **Got a reply**. That's what teaches the next proposals.
 - **Change the numbers** in Settings: `maxJobs` (default 50), `maxTailored` (15), `minScore` (6).
+
+## Job sites other than LinkedIn: how they're connected
+
+Every free job site is one **HTTP Request** node. No login, no key, no scraping: these sites publish their jobs as an open API (JSON) or an RSS feed for exactly this use.
+
+### The pattern (same for every site)
+
+Each source node has these settings. Copy them when you add a new site:
+
+| Setting | Value | Why |
+|---|---|---|
+| Method | `GET` | We only read |
+| URL | the site's feed (table below) | |
+| Options → Response → Response Format | **Text**, Put Output in Field: `data` | **Combine & clean** reads JSON *and* RSS from the same field |
+| Options → Timeout | `30000` | A slow site can't hold up the run |
+| Settings → **Execute Once** | on | One call per search, not one per item |
+| Settings → **Always Output Data** | on | An empty site doesn't stop the chain |
+| Settings → **On Error** | *Continue* | A broken site shows `✗` in the report, the rest still work |
+
+The source nodes are linked **one after another** (Searching? → LinkedIn posts → Himalayas → Jobicy → … → Combine & clean). **Combine & clean** then reads every source by its node name, turns each one into the same fields (title, company, link, description, location, salary, date), and removes jobs that aren't remote, aren't your roles, are duplicates, or you've already seen.
+
+### The sites in your workflow
+
+| Site | URL in the node | Change this to search other roles | Notes |
+|---|---|---|---|
+| **Himalayas** ×5 | `https://himalayas.app/jobs/api/search?q=linux&sort=recent` | `q=` → `sysadmin`, `cloud engineer`, `devops`, `infrastructure` | Remote only. Best source for senior roles |
+| **Jobicy** ×4 | `https://jobicy.com/api/v2/remote-jobs?count=50&tag=devops` | `tag=` → `linux`, `sysadmin`, `cloud` | Remote only. Max 50 per call. Their rules ask for a few calls a day, not every minute |
+| **RemoteOK** ×4 | `https://remoteok.com/api?tag=devops` | `tag=` → `sysadmin`, `linux`, `cloud` | Needs header `User-Agent` (any name, e.g. `JobHunter/1.0`). First row is a legal notice: Combine skips it |
+| **Remotive** | `https://remotive.com/api/remote-jobs?category=devops&limit=100` | `category=` (e.g. `devops`, `software-dev`) | Max about 4 calls a day: keep it to the 07:00 and 15:00 runs |
+| **Arbeitnow** | `https://www.arbeitnow.com/api/job-board-api` | none (returns the newest jobs) | Mostly Europe, mixed remote/office: Combine keeps only remote |
+| **We Work Remotely** | `https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss` | another category's `.rss` link from their site | RSS, not JSON: Combine reads it automatically |
+| **Working Nomads** | `https://www.workingnomads.com/api/exposed_jobs/` | none | Remote only |
+| **JSearch** ×2 *(key)* | `https://jsearch.p.rapidapi.com/search?query=…&date_posted=3days&remote_jobs_only=true` | `query=` | LinkedIn, Indeed, Glassdoor via Google Jobs. Headers `x-rapidapi-key`, `x-rapidapi-host` |
+| **Adzuna** ×3 *(key)* | `https://api.adzuna.com/v1/api/jobs/gb/search/1?app_id=…&app_key=…&what_or=…` | `gb` → `us`, `au`; `what_or=` words | UK, USA, Australia job boards |
+
+All of these are free. Only JSearch and Adzuna need a free key (Setup step 2); without it they show `✗ 401/400` in the report and everything else still works.
+
+### Test one site by itself
+
+1. Open the node (e.g. **Jobicy**) → **Execute step**.
+2. The output shows one item with a long `data` text. That's the raw feed.
+3. If you see `error` instead: check the URL in your browser first. If the browser shows jobs, the node settings are wrong; if the browser shows an error, the site is down or changed its URL.
+
+### Add a new site (example: Jobicy for "network")
+
+1. Right-click **Jobicy (4)** → **Duplicate**. Rename it, e.g. `Jobicy (5)`.
+2. Change the URL to `https://jobicy.com/api/v2/remote-jobs?count=50&tag=network`.
+3. Put it in the chain: drag its input from the node before Combine & clean, and its output into **Combine & clean** (the same way the other sources are linked).
+4. Open **Combine & clean** → at the top, add `'Jobicy (5)'` to the `SOURCES` list. **The name must match the node name exactly**, or the node is ignored.
+5. Save → Publish → send `search` to the bot. The report shows a new line `Jobicy (5): N`.
+
+Any site with a JSON list of jobs (fields like `title`/`position`, `url`/`link`, `company`, `description`) or an RSS feed works the same way: Combine & clean finds the job list and the fields by itself. If a new site's jobs show `0` but the raw `data` has jobs, its fields have unusual names: add them to the `pick(…)` lists in Combine & clean (e.g. `'jobTitle'` next to `'title'`).
+
+### Rules to keep
+
+- **Don't call a site more often than the schedule** (07:00 and 15:00, plus your manual `search`). Free APIs block you if you poll every few minutes.
+- **Keep the link back:** every job card opens the original post on the site it came from. RemoteOK and Remotive ask for that in return for their free API.
+- **Sites without an API** (Indeed, Glassdoor, LinkedIn job pages) aren't scraped. They come in through JSearch (key), the LinkedIn post search (Tavily/Serper), and the Easy Apply buttons.
 
 ## If something goes wrong
 
