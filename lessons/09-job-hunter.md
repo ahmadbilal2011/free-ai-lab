@@ -73,7 +73,7 @@ bash install-gotenberg.sh
   apply for this job
   ```
 
-  The bot answers at once with **📨 Applying by email to …**. About 1–2 minutes later you get the tailored CV and proposal card, the email goes out (CV attached, copy to your live.com inbox by BCC), you get **✅ Sent**, and the sheet row turns *sent*. These also work: `apply to this job by email`, `apply for it`, `please apply for this job`.
+  The bot answers at once with **📨 Applying by email to …**. About 1–2 minutes later you get the tailored CV and proposal card, the email goes out (CV attached, copy to your live.com inbox by BCC), you get **✅ Sent**, and the sheet row turns *sent*. The email subject is always short: **Job Application: <role>** (e.g. *Job Application: Senior Cloud Architect*); the AI picks the role name from the post, never a sentence from it. These also work: `apply to this job by email`, `apply for it`, `please apply for this job`.
   - No email in the post: the bot says so and still sends you the CV and proposal to apply yourself. Nothing is emailed.
   - Without the last line, a pasted post only gets the CV and proposal. Nothing is sent until you tap **Send application** or write `apply N`.
   - The command must be **your own last line**. "How to apply for this job: …" inside the post doesn't trigger it. If a post you copied happens to end with an "Apply for this job" button text, delete that line before you send it.
