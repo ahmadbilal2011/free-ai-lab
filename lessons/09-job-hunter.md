@@ -14,7 +14,7 @@ Every day at 07:00 and 15:00 (or whenever you press the form), it:
 
 The **form** also takes any job you paste (from LinkedIn, Upwork, anywhere) and returns its CV and proposal.
 
-Nothing is sent until you tap **Send application**. It only works when the post has an email address. Otherwise you open the job, attach the CV and paste the proposal yourself; job sites don't allow bots to fill their forms.
+Nothing is sent until you tap **Send application**, or paste a post to the bot with **apply for this job** as the last line (see Daily use). It only works when the post has an email address. Otherwise you open the job, attach the CV and paste the proposal yourself; job sites don't allow bots to fill their forms.
 
 ---
 
@@ -67,6 +67,16 @@ bash install-gotenberg.sh
 
 - **Job has an email:** check the CV and proposal → **Send application**. You get "✅ Sent" on Telegram, with a copy in your inbox (BCC).
 - **No email (LinkedIn, most boards):** **Open job** → attach the CV from Telegram → paste the proposal → **I applied**.
+- **You found a job yourself (LinkedIn post, WhatsApp group, any site) and it has an email:** copy the whole post, paste it to the bot, and add one last line:
+
+  ```
+  apply for this job
+  ```
+
+  The bot answers at once with **📨 Applying by email to …**. About 1–2 minutes later you get the tailored CV and proposal card, the email goes out (CV attached, copy to your live.com inbox by BCC), you get **✅ Sent**, and the sheet row turns *sent*. These also work: `apply to this job by email`, `apply for it`, `please apply for this job`.
+  - No email in the post: the bot says so and still sends you the CV and proposal to apply yourself. Nothing is emailed.
+  - Without the last line, a pasted post only gets the CV and proposal. Nothing is sent until you tap **Send application** or write `apply N`.
+  - The command must be **your own last line**. "How to apply for this job: …" inside the post doesn't trigger it. If a post you copied happens to end with an "Apply for this job" button text, delete that line before you send it.
 - **They answer:** tap **Got a reply**. That's what teaches the next proposals.
 - **Change the numbers** in Settings: `maxJobs` (default 50), `maxTailored` (15), `minScore` (6).
 
