@@ -145,6 +145,7 @@ Any site with a JSON list of jobs (fields like `title`/`position`, `url`/`link`,
 | Report says `JSearch …: ✗ 401` / `Adzuna …: ✗ 400` | Key missing or wrong in Settings (other boards still work) |
 | CVs arrive as `.html` | Gotenberg isn't installed or running: step 1 |
 | `AI errors: N` in the report | Free-tier limit or wrong model name: change `aiModel` / `tailorModel` in Settings (Gemini Flash-Lite has the biggest free allowance; Groq gpt-oss-120b allows only a few long requests a minute), or lower `maxJobs`. Failed jobs are retried the next run |
+| Every job gets the **same CV** (caption says *AI tailoring failed: master CV used*) | The tailoring model is busy (Gemini "high demand") or out of free quota. The workflow asks Bifrost to fall back to `aiModel` automatically (`fallbacks` in **Pick best**); you can add more models in Settings, e.g. `tailorFallbacks: ['groq/openai/gpt-oss-120b']`. Paste the job again to get a tailored CV |
 | AI answers aren't JSON | Set `jsonMode: false` in Settings if your model rejects `response_format` |
 | Buttons say "link not valid" | That run was an editor test; run from the form or the schedule |
 | "Send application" → email failed | Check the SMTP credential; tap the button again |
