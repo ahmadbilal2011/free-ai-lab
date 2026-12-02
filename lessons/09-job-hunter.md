@@ -22,6 +22,8 @@ Nothing is sent until you tap **Send application**, or paste a post to the bot w
 
 ## Setup (about 20 minutes, once)
 
+**CV headline:** every CV starts with the job's own title from the post, then its main tools that are really in your CV, e.g. *Senior Platform Engineer | GKE · Kubernetes · Prometheus · Grafana · RHEL*.
+
 **1. PDF CVs.** Nothing to install: each CV is turned into a PDF through Google Docs with your Google Drive login (steps *CV for Google Docs → CV to Google Doc → Export PDF → Delete temp doc*). Font: Calibri 11 pt, dark text, about 2 pages.
 
 **2. Free keys for LinkedIn / Indeed / Glassdoor and Adzuna.** Optional, but strongly recommended: without them you only get the remote boards.
