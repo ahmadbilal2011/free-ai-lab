@@ -14,18 +14,15 @@ Every day at 07:00 and 15:00 (or whenever you press the form), it:
 
 The **form** also takes any job you paste (from LinkedIn, Upwork, anywhere) and returns its CV and proposal.
 
+**Applications are always as an employee** (full-time or fixed-term contract). The AI is told never to mention your own companies or partnership, B2B, C2C, retainer, agency or freelance work, and a final filter removes any sentence with those words before an email is sent.
+
 Nothing is sent until you tap **Send application**, or paste a post to the bot with **apply for this job** as the last line (see Daily use). It only works when the post has an email address. Otherwise you open the job, attach the CV and paste the proposal yourself; job sites don't allow bots to fill their forms.
 
 ---
 
 ## Setup (about 20 minutes, once)
 
-**1. PDF maker (on the server).** Optional: without it you get the CV as an HTML file.
-
-```bash
-curl -fsSLO https://raw.githubusercontent.com/ahmadbilal2011/free-ai-lab/main/scripts/install-gotenberg.sh
-bash install-gotenberg.sh
-```
+**1. PDF CVs.** Nothing to install: each CV is turned into a PDF through Google Docs with your Google Drive login (steps *CV for Google Docs → CV to Google Doc → Export PDF → Delete temp doc*). Font: Calibri 11 pt, dark text, about 2 pages.
 
 **2. Free keys for LinkedIn / Indeed / Glassdoor and Adzuna.** Optional, but strongly recommended: without them you only get the remote boards.
 
@@ -143,7 +140,7 @@ Any site with a JSON list of jobs (fields like `title`/`position`, `url`/`link`,
 | Problem | Fix |
 |---|---|
 | Report says `JSearch …: ✗ 401` / `Adzuna …: ✗ 400` | Key missing or wrong in Settings (other boards still work) |
-| CVs arrive as `.html` | Gotenberg isn't installed or running: step 1 |
+| CVs arrive as `.html` | The Google Docs conversion failed (Drive credential expired or Drive API off): reconnect the **Google Drive account** credential |
 | `AI errors: N` in the report | Free-tier limit or wrong model name: change `aiModel` / `tailorModel` in Settings (Gemini Flash-Lite has the biggest free allowance; Groq gpt-oss-120b allows only a few long requests a minute), or lower `maxJobs`. Failed jobs are retried the next run |
 | Every job gets the **same CV** (caption says *AI tailoring failed: master CV used*) | The tailoring model is busy (Gemini "high demand") or out of free quota. The workflow asks Bifrost to fall back to `aiModel` automatically (`fallbacks` in **Pick best**); you can add more models in Settings, e.g. `tailorFallbacks: ['groq/openai/gpt-oss-120b']`. Paste the job again to get a tailored CV |
 | AI answers aren't JSON | Set `jsonMode: false` in Settings if your model rejects `response_format` |
